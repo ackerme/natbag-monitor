@@ -62,7 +62,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Checkov – בדיקת template.yaml מול כללי אבטחה של AWS
-        uses: bridgecrewio/checkov-action@a32f8b5c5c7c958bc38947c65dfe139debaf0607 # v12
+        uses: bridgecrewio/checkov-action@b782b35c8411ff565b881fba67ceebdb426d7dc4 # v12
         with:
           directory: .
           framework: cloudformation,terraform,dockerfile
@@ -71,7 +71,7 @@ jobs:
           output_file_path: console,results.sarif
       - name: העלאת הממצאים ל-GitHub Security
         if: always() && hashFiles('results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v3
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v3
         with:
           sarif_file: results.sarif
           category: checkov
@@ -149,7 +149,7 @@ jobs:
           ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
 
       - name: התחברות ל-AWS (OIDC)
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
@@ -220,7 +220,7 @@ jobs:
           ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
 
       - name: התחברות ל-AWS (OIDC)
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
