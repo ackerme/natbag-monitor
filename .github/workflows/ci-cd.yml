@@ -62,7 +62,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Checkov – בדיקת template.yaml מול כללי אבטחה של AWS
-        uses: bridgecrewio/checkov-action@b782b35c8411ff565b881fba67ceebdb426d7dc4 # v12
+        uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12
         with:
           directory: .
           framework: cloudformation,terraform,dockerfile
@@ -149,7 +149,7 @@ jobs:
           ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
 
       - name: התחברות ל-AWS (OIDC)
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
@@ -220,7 +220,7 @@ jobs:
           ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
 
       - name: התחברות ל-AWS (OIDC)
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
