@@ -1,5 +1,5 @@
 # ממסר השמע של שלוחה 5 – Node בלבד, בלי תלויות
-FROM node:22-alpine
+FROM node:24-alpine
 WORKDIR /app
 COPY relay.mjs /app/relay.mjs
 ENV NODE_ENV=production PORT=8000

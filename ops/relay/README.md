@@ -58,6 +58,35 @@ https://<שם-המכונה>.<tailnet>.ts.net/llbg.mp3
 
 **אם ימות המשיח מקבלת רק http:** מפנים בראוטר פורט, למשל 8000, לכתובת של המכונה. ב-inventory מגדירים `relay_bind=0.0.0.0`, ומשתמשים בכתובת `http://<ה-IP הציבורי שלכם>:8000/llbg.mp3`. החיסרון: ה-IP הביתי משתנה מדי פעם, ופורט פתוח בבית.
 
-## מעבר לשרת בענן
+## על שרת EC2 קיים (בלי SSH, דרך Session Manager)
+
+מתאים לשרת שכבר מריץ Docker ושירותים אחרים: הממסר רץ בפרויקט Docker נפרד (`natbag-relay`), מוגבל ל-128MB ולרבע ליבה, ומחובר רק ל-`127.0.0.1:8100`. הוא לא פותח פורט לאינטרנט ולא נוגע בקונטיינרים האחרים.
+
+1. **התחברות לשרת** מ-CloudShell של החשבון שבו השרת נמצא:
+   ```bash
+   aws ssm start-session --region <האזור> --target <מזהה השרת>
+   sudo -i
+   ```
+2. **התקנה** (גם לעדכון בהמשך – אותה פקודה):
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/ackerme/natbag-monitor/main/ops/relay/ec2-install.sh | bash
+   ```
+   בסוף מודפס **הנתיב הסודי**, למשל `/3f9a…c2.mp3`. הוא נשמר ב-`/opt/natbag-relay/.env` ולא משתנה בעדכונים. רק מי שיש לו את הכתובת המלאה יכול להאזין, כי האישור של LiveATC הוא לאתר ולקו – לא לשידור פתוח.
+3. **כתובת https עם Tailscale Funnel** (בלי לפתוח פורט ב-Security Group):
+   ```bash
+   curl -fsSL https://tailscale.com/install.sh | sh
+   tailscale up --hostname natbag-relay      # מדפיס קישור – פותחים אותו בדפדפן ומתחברים לחשבון Tailscale
+   tailscale funnel --bg 8100                # בפעם הראשונה: קישור לאישור Funnel בחשבון
+   tailscale funnel status                   # הכתובת: https://natbag-relay.<tailnet>.ts.net
+   ```
+4. **בימות המשיח**, בשלוחה 5, "שידור חי אינטרנטי":
+   ```
+   https://natbag-relay.<tailnet>.ts.net/<הנתיב הסודי>.mp3
+   ```
+5. **בדיקה מבחוץ:** `curl -s --max-time 10 https://natbag-relay.<tailnet>.ts.net/<הנתיב>.mp3 -o t.mp3 && ls -l t.mp3`.
+
+**ניהול:** `docker logs natbag-relay-relay-1` (לוגים), `docker compose -p natbag-relay down` (עצירה). `/healthz` לא חושף את הנתיב הסודי.
+
+## מעבר לשרת בענן עם Ansible
 
 מוסיפים את השרת לקבוצה `[relay]` ב-inventory ומריצים את אותו playbook.
