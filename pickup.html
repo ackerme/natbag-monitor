@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מתי לצאת לאסוף · מוניטור נתב"ג</title>
+<meta name="description" content="מקלידים מספר טיסה, והמערכת עוקבת אחרי המטוס ברדאר ואומרת מתי הנוסע יוצא מהטרמינל בנתב&quot;ג ומתי לצאת מהבית.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#29363d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --scope:#29363d; --panel:#313f47; --rule:#46565f; --map:#5d6f78;
+  --ink:#e4e9eb; --dim:#9daab1; --amber:#e8b23a; --pale:#9fcbdc; --alarm:#e0533d; --ok:#7cc59a;
+  --sans:'IBM Plex Sans Hebrew',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--scope);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+
+.bar{position:sticky;top:0;z-index:20;background:var(--scope);border-bottom:1px solid var(--rule)}
+.bar .wrap{max-width:1120px;display:flex;align-items:center;gap:28px;height:56px}
+.brand{font-weight:700;text-decoration:none;font-size:1.05rem;white-space:nowrap}
+.bar nav{display:flex;gap:22px;margin-inline-start:auto;font-size:.95rem}
+.bar nav a{text-decoration:none;color:var(--dim);padding:4px 0;border-bottom:2px solid transparent;white-space:nowrap}
+.bar nav a:hover,.bar nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+@media (max-width:820px){
+  .bar .wrap{height:auto;flex-wrap:wrap;gap:6px 18px;padding-block:10px}
+  .bar nav{order:3;width:100%;margin:0;overflow-x:auto;gap:18px}
+}
+
+main.wrap{padding-top:40px;padding-bottom:56px}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.lede{color:var(--dim);margin:12px 0 28px;max-width:52ch}
+
+/* ---------- הטופס ---------- */
+form{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:22px;border:1px solid var(--rule);background:var(--panel);border-radius:3px}
+label.t{display:block;font-size:.9rem;color:var(--dim);margin-bottom:6px}
+.flightin{display:flex;gap:10px}
+input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--scope);border:1px solid var(--rule);border-radius:3px;padding:10px 12px;min-width:0}
+#q{flex:1;width:100%;font-family:var(--mono);font-size:1.3rem;letter-spacing:.04em;direction:ltr;text-align:right;text-transform:uppercase}
+#q::placeholder{text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:1rem}
+.btn{font:inherit;font-weight:500;padding:10px 20px;border-radius:3px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.primary{background:var(--ink);color:var(--scope)}
+.btn.primary:hover{background:#fff}
+.btn:not(.primary):hover{background:var(--scope)}
+.btn.small{padding:6px 12px;font-size:.9rem;border-color:var(--rule)}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+.seg{display:flex;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.seg label{flex:1;position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:8px 6px;font-size:.92rem;color:var(--dim)}
+.seg input:checked+span{background:var(--scope);color:var(--ink);box-shadow:inset 0 -2px 0 var(--amber)}
+.seg input:focus-visible+span{outline:2px solid var(--amber);outline-offset:-2px}
+.seg label+label{border-inline-start:1px solid var(--rule)}
+.drive{display:flex;gap:8px;align-items:center}
+.drive input{flex:0 0 68px;width:68px;font-family:var(--mono);text-align:center;padding-inline:6px}
+.drive small{color:var(--dim)}
+
+/* ---------- התוצאה ---------- */
+.msg{margin-top:20px;color:var(--dim)}
+.msg.err{color:var(--alarm)}
+#choose{margin-top:20px;display:grid;gap:8px}
+#choose button{text-align:start;justify-content:space-between;width:100%;border-color:var(--rule)}
+#res{margin-top:28px}
+.leave{border:1px solid var(--rule);border-inline-start:4px solid var(--amber);padding:22px 24px;background:var(--panel);border-radius:3px}
+.leave .k{color:var(--dim);font-size:.95rem}
+.leave .big{font-family:var(--mono);font-size:clamp(3rem,13vw,4.6rem);font-weight:500;line-height:1.05;direction:ltr;text-align:right;margin:4px 0 2px}
+.leave .cd{font-size:1.15rem}
+.leave.now{border-inline-start-color:var(--ok)} .leave.now .cd{color:var(--ok);font-weight:700}
+.leave.late{border-inline-start-color:var(--alarm)} .leave.late .cd{color:var(--alarm);font-weight:700}
+.flighthead{display:flex;align-items:center;gap:12px;margin:22px 0 8px;flex-wrap:wrap}
+.flighthead img{width:32px;height:32px;border-radius:4px;background:#fff}
+.flighthead b{font-size:1.15rem}
+.flighthead .num{font-family:var(--mono);color:var(--dim);direction:ltr}
+.status{color:var(--dim)}
+.status .src{display:inline-block;font-size:.78rem;border:1px solid var(--rule);border-radius:999px;padding:0 8px;margin-inline-start:6px;color:var(--ink);vertical-align:1px}
+.status .src.radar{border-color:var(--amber);color:var(--amber)}
+
+ol.tl{list-style:none;margin:22px 0 0;border-inline-start:2px solid var(--rule);padding-inline-start:20px}
+ol.tl li{position:relative;display:flex;justify-content:space-between;gap:16px;padding:9px 0}
+ol.tl li::before{content:"";position:absolute;inset-inline-start:-27px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--scope);border:2px solid var(--map)}
+ol.tl li.done{color:var(--dim)} ol.tl li.done::before{background:var(--map)}
+ol.tl li.cur::before{border-color:var(--amber);background:var(--amber)}
+ol.tl li.you{color:var(--amber);font-weight:500} ol.tl li.you::before{border-color:var(--amber)}
+ol.tl li.exit{font-weight:700}
+ol.tl time{font-family:var(--mono);direction:ltr;white-space:nowrap}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.fine{color:var(--dim);font-size:.85rem;margin-top:20px;max-width:62ch}
+footer{padding:28px 0 40px;color:var(--dim);font-size:.9rem;border-top:1px solid var(--rule)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="index.html">מוניטור נתב"ג</a>
+    <nav aria-label="ניווט ראשי">
+      <a href="monitor.html">רדאר</a>
+      <a href="pickup.html" aria-current="page">לאסוף מהשדה</a>
+      <a href="stats.html">סטטיסטיקה</a>
+      <a href="index.html#phone">קו טלפוני</a>
+      <a href="account.html">החשבון שלי</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>מתי לצאת לאסוף?</h1>
+  <p class="lede">מקלידים מספר טיסה. המערכת עוקבת אחרי המטוס ברדאר, מעריכה מתי הנוסע יוצא מהטרמינל – ואומרת מתי לצאת מהבית. אם המטוס מתעכב באוויר, השעה מתעדכנת לבד.</p>
+
+  <form id="f" autocomplete="off">
+    <div>
+      <label class="t" for="q">מספר טיסה</label>
+      <div class="flightin">
+        <input id="q" type="text" inputmode="text" placeholder="למשל LY001 או W6 2311" required maxlength="10">
+        <button class="btn primary" type="submit">חשב</button>
+      </div>
+    </div>
+    <div class="opts">
+      <div>
+        <span class="t" style="display:block;font-size:.9rem;color:var(--dim);margin-bottom:6px" id="bagsL">כבודה</span>
+        <div class="seg" role="radiogroup" aria-labelledby="bagsL">
+          <label><input type="radio" name="bags" value="1" checked><span>עם מזוודות</span></label>
+          <label><input type="radio" name="bags" value="0"><span>רק תיק יד</span></label>
+        </div>
+      </div>
+      <div>
+        <span style="display:block;font-size:.9rem;color:var(--dim);margin-bottom:6px" id="ppL">דרכון</span>
+        <div class="seg" role="radiogroup" aria-labelledby="ppL">
+          <label><input type="radio" name="pp" value="il" checked><span>ישראלי</span></label>
+          <label><input type="radio" name="pp" value="foreign"><span>זר</span></label>
+        </div>
+      </div>
+      <div>
+        <label class="t" for="drive">נסיעה לשדה</label>
+        <div class="drive">
+          <input id="drive" type="number" min="5" max="300" step="5" value="30" aria-describedby="driveU">
+          <small id="driveU">דק'</small>
+          <button class="btn small" type="button" id="geo" title="חישוב לפי המיקום שלך">📍 מהמיקום שלי</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <div id="choose" hidden></div>
+
+  <section id="res" hidden aria-live="polite">
+    <div class="leave" id="leave">
+      <div class="k">צא מהבית ב-</div>
+      <div class="big" id="leaveT">--:--</div>
+      <div class="cd" id="cd"></div>
+    </div>
+
+    <div class="flighthead" id="fh"></div>
+    <p class="status" id="st"></p>
+
+    <ol class="tl" id="tl"></ol>
+
+    <div class="actions">
+      <button class="btn" type="button" id="remind">🔔 תזכיר לי לצאת</button>
+      <button class="btn" type="button" id="ics">📅 הוסף ליומן</button>
+      <a class="btn" id="wa" target="_blank" rel="noopener">שתף בוואטסאפ</a>
+      <a class="btn" id="waze" target="_blank" rel="noopener">🚗 נווט ב-Waze</a>
+    </div>
+    <p class="fine" id="fine"></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">זמני היציאה מהטרמינל הם הערכה (הסעה לשער, ביקורת גבולות, מזוודות) – לא נתון רשמי. המיקום שלך לא נשלח לשום מקום: זמן הנסיעה מחושב בדפדפן. נתונים: לוח הטיסות של רשות שדות התעופה ו-ADS-B פתוח.</div>
+</footer>
+
+<script src="pickup-core.js"></script>
+<script>
+"use strict";
+const PROXY = 'https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/';
+const P = window.Pickup, MIN = 60e3;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hhmm = ms => new Date(ms).toLocaleTimeString('he-IL', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hour12: false });
+const dayTag = ms => {
+  const d = x => new Date(x).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+  const diff = Math.round((Date.parse(d(ms)) - Date.parse(d(Date.now()))) / 864e5);
+  return diff === 1 ? 'מחר ' : diff === -1 ? 'אתמול ' : '';
+};
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+// ---------- הגדרות: מהכתובת (קישור משותף) או מהפעם הקודמת ----------
+const url = new URLSearchParams(location.search);
+const pick = (name, val) => { const el = document.querySelector(`input[name=${name}][value="${val}"]`); if (el) el.checked = true; };
+pick('bags', url.get('bags') ?? store.get('pk.bags') ?? '1');
+pick('pp', url.get('pp') ?? store.get('pk.pp') ?? 'il');
+$('drive').value = url.get('drive') ?? store.get('pk.drive') ?? 30;
+$('q').value = url.get('f') ?? '';
+
+const opts = () => ({ bags: document.querySelector('input[name=bags]:checked').value === '1',
+                      foreign: document.querySelector('input[name=pp]:checked').value === 'foreign',
+                      drive: Math.max(5, Math.min(300, Math.round(+$('drive').value || 30))) });
+
+let current = null;          // { flight, live, est, plan, leaveT }
+let pollTimer = null, remindTimer = null, chosenKey = null;
+
+function msg(text, err) { $('msg').textContent = text || ''; $('msg').className = 'msg' + (err ? ' err' : ''); }
+
+async function lookup(query) {
+  const r = await fetch(PROXY + 'flight?num=' + encodeURIComponent(query.digits), { signal: AbortSignal.timeout(15000), cache: 'no-store' });
+  if (!r.ok) throw new Error(r.status === 502 ? 'לוח הטיסות לא זמין כרגע' : 'השרת לא ענה');
+  return r.json();
+}
+
+async function run(fromPoll) {
+  const query = P.parseQuery($('q').value);
+  if (!query) { msg('מספר טיסה לא תקין. אפשר למשל LY001, W6 2311 או 580.', true); return; }
+  if (!fromPoll) { msg('מחפש את הטיסה…'); $('choose').hidden = true; }
+  let data;
+  try { data = await lookup(query); }
+  catch (e) { if (!fromPoll) { msg(e.message || 'השרת לא ענה', true); $('res').hidden = true; } return; }
+
+  const now = Date.now();
+  const arrivals = P.arrivalsFor(data.matches, query, now);
+  if (!arrivals.length) {
+    const deps = (data.matches || []).filter(f => f.dir === 'D').length;
+    msg(deps ? 'זו טיסה שיוצאת מנתב"ג, לא נוחתת בו.' : 'לא מצאתי נחיתה עם המספר הזה ב-24 השעות הקרובות.', true);
+    $('res').hidden = true; return;
+  }
+  // כמה טיסות עם אותן ספרות (חברות שונות, או היום ומחר) – לבחור
+  let flight = arrivals[0];
+  if (chosenKey) flight = arrivals.find(f => key(f) === chosenKey) || flight;
+  else if (arrivals.length > 1 && !query.iata && !query.icao && new Set(arrivals.map(f => f.iata)).size > 1) {
+    showChooser(arrivals); msg('יש כמה טיסות עם המספר הזה. איזו מהן?'); $('res').hidden = true; return;
+  }
+  // השרת מחזיר מטוס מהרדאר לטיסה הראשונה ברשימה שלו – מתאים רק אם אות הקריאה של אותה חברה, וזו הנחיתה הקרובה
+  const cs = String(data.live?.callsign || '').trim().toUpperCase();
+  const live = data.live && flight.icao && cs.startsWith(flight.icao) && arrivals[0] === flight ? data.live : null;
+  msg('');
+  render(flight, live, now);
+  save();
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(() => { if (!document.hidden) run(true); else document.addEventListener('visibilitychange', () => run(true), { once: true }); }, 60e3);
+}
+
+const key = f => `${f.iata}${f.num}|${f.est || f.sched}`;
+function showChooser(list) {
+  const box = $('choose'); box.innerHTML = '';
+  list.slice(0, 6).forEach(f => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
+    const t = P.ilToMs(f.est || f.sched);
+    b.innerHTML = `<span>${esc(f.airlineHe)} <span dir="ltr">${esc(f.iata)} ${esc(f.num)}</span> · מ${/^[A-Za-z0-9]/.test(f.cityHe) ? '-' : ''}${esc(f.cityHe)}</span><time dir="ltr">${dayTag(t)}${hhmm(t)}</time>`;
+    b.onclick = () => { chosenKey = key(f); $('q').value = f.iata + f.num; box.hidden = true; run(); };
+    box.appendChild(b);
+  });
+  box.hidden = false;
+}
+
+function render(flight, live, now) {
+  const o = opts();
+  const est = P.landingEstimate(flight, live, now);
+  const res = $('res');
+  if (est.source === 'canceled') {
+    res.hidden = true; msg(`הטיסה ${flight.iata} ${flight.num} בוטלה לפי לוח הטיסות.`, true); return;
+  }
+  if (isNaN(est.t)) { res.hidden = true; msg('אין שעת נחיתה בלוח לטיסה הזו.', true); return; }
+  const plan = P.exitPlan(est.t, { bags: o.bags, foreign: o.foreign, terminal: flight.terminal });
+  const leaveT = P.leaveAt(plan.exitT, o.drive);
+  current = { flight, live, est, plan, leaveT, o };
+
+  $('leaveT').textContent = (dayTag(leaveT) ? dayTag(leaveT) : '') + hhmm(leaveT);
+  tickCountdown();
+
+  // כותרת הטיסה
+  const city = flight.cityHe ? `מ${/^[A-Za-z0-9]/.test(flight.cityHe) ? '-' : ''}${esc(flight.cityHe)}` : '';
+  $('fh').innerHTML = `<img src="https://pics.avs.io/64/64/${encodeURIComponent(flight.iata)}.png" alt="" onerror="this.remove()">` +
+    `<b>${esc(flight.airlineHe)} ${city}</b><span class="num">${esc(flight.iata)} ${esc(flight.num)}</span>` +
+    (flight.terminal ? `<span class="num">· טרמינל ${esc(flight.terminal)}</span>` : '');
+
+  // איפה המטוס עכשיו
+  const sched = P.ilToMs(flight.sched);
+  const late = !isNaN(sched) ? Math.round((est.t - sched) / MIN) : 0;
+  const lateTxt = Math.abs(late) < 5 ? 'בזמן' : late > 0 ? `באיחור של ${fmtDur(late)}` : `${fmtDur(-late)} מוקדם`;
+  let st;
+  if (est.source === 'landed') st = `המטוס נחת ב-${hhmm(est.t)} <span class="src">לוח הטיסות</span>`;
+  else if (est.source === 'ground') st = `המטוס על הקרקע בנתב"ג, בדרך לשער <span class="src radar">רדאר</span>`;
+  else if (est.source === 'radar') st = `✈ המטוס באוויר, ${Math.round(est.distKm)} ק"מ מנתב"ג${est.altM ? ` בגובה ${est.altM.toLocaleString('he-IL')} מ'` : ''}. נוחת בעוד ${fmtDur(Math.round((est.t - now) / MIN))} (${lateTxt}) <span class="src radar">רדאר חי</span>`;
+  else st = `נחיתה צפויה ב-${dayTag(est.t)}${hhmm(est.t)} (${lateTxt}) <span class="src">לוח הטיסות</span>` +
+            (est.t - now < 6 * 60 * MIN ? ' – כשהמטוס יתקרב, החישוב יעבור לרדאר.' : '');
+  $('st').innerHTML = st;
+
+  // ציר הזמן
+  const steps = plan.steps.map(s => ({ label: s.label, t: s.t, exit: s.key === 'out', step: s.key }));
+  steps.push({ label: 'אתה מגיע לשדה', t: plan.exitT - 5 * MIN, you: true });
+  steps.sort((a, b) => a.t - b.t || (a.you ? 1 : -1));
+  const curIdx = steps.findIndex(s => s.t > now) - 1;
+  $('tl').innerHTML = steps.map((s, i) =>
+    `<li class="${s.you ? 'you' : ''}${s.exit ? ' exit' : ''}${!s.you && s.t <= now ? ' done' : ''}${i === curIdx && !s.you ? ' cur' : ''}">` +
+    `<span>${esc(s.label)}${s.exit ? ` <small style="color:var(--dim);font-weight:400">(±${plan.spreadMin} דק')</small>` : ''}</span><time>${hhmm(s.t)}</time></li>`).join('');
+
+  $('fine').textContent = `עודכן ב-${hhmm(now)}, מתעדכן כל דקה. ${plan.peak ? 'זו שעת עומס בביקורת הגבולות, ולכן הוספנו 10 דקות. ' : ''}` +
+    `זמן הנסיעה (${o.drive} דק') הוא מה שהגדרת – כדאי לבדוק ב-Waze לפני שיוצאים.`;
+
+  // שיתוף וניווט
+  const share = new URL('pickup.html', location.href);
+  share.search = new URLSearchParams({ f: flight.iata + flight.num, bags: o.bags ? 1 : 0, pp: o.foreign ? 'foreign' : 'il' }).toString();
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(
+    `✈ ${flight.airlineHe} ${flight.iata}${flight.num}${flight.cityHe ? ' מ' + flight.cityHe : ''} נוחת בנתב"ג ב-${hhmm(est.t)}.\n` +
+    `יוצא מהטרמינל בערך ב-${hhmm(plan.exitT)} – אני יוצא מהבית ב-${hhmm(leaveT)} 🚗\n${share}`);
+  $('waze').href = 'https://waze.com/ul?q=' + encodeURIComponent(`נמל התעופה בן גוריון טרמינל ${flight.terminal === '1' ? '1' : '3'}`) + '&navigate=yes';
+  res.hidden = false;
+  armReminder();
+}
+
+function fmtDur(min) {
+  if (min < 60) return `${min} דק'`;
+  const h = Math.floor(min / 60), m = min % 60;
+  return `${h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות'}${m ? ` ו-${m} דק'` : ''}`;
+}
+
+function tickCountdown() {
+  if (!current) return;
+  const left = Math.round((current.leaveT - Date.now()) / MIN), box = $('leave');
+  box.classList.toggle('now', left <= 0 && left > -10);
+  box.classList.toggle('late', left <= -10);
+  $('cd').textContent = left > 0 ? `בעוד ${fmtDur(left)}` : left > -10 ? 'עכשיו – הגיע הזמן לצאת' : `עברו ${fmtDur(-left)} – צא מיד`;
+}
+setInterval(tickCountdown, 15e3);
+
+// ---------- תזכורת (כל עוד הדף פתוח) ----------
+let remindOn = false;
+function armReminder() {
+  clearTimeout(remindTimer);
+  if (!remindOn || !current) return;
+  const ms = current.leaveT - Date.now();
+  if (ms < 0) return;
+  remindTimer = setTimeout(() => {
+    try { new Notification('הגיע הזמן לצאת לנתב"ג', { body: `${current.flight.iata}${current.flight.num} – הנוסע יוצא בערך ב-${hhmm(current.plan.exitT)}`, icon: 'apple-touch-icon.png', tag: 'pickup' }); } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+  }, Math.min(ms, 2 ** 31 - 1));
+}
+$('remind').onclick = async () => {
+  if (!('Notification' in window)) { msg('הדפדפן הזה לא תומך בתזכורות. אפשר להוסיף ליומן.', true); return; }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { msg('בלי הרשאה להתראות אי אפשר להזכיר. אפשר להוסיף ליומן.', true); return; }
+  remindOn = true; armReminder();
+  $('remind').textContent = '🔔 התזכורת פעילה'; msg('אזכיר לך כשמגיע הזמן – כל עוד הדף הזה פתוח. השעה מתעדכנת אם המטוס מתעכב.');
+};
+
+// ---------- יומן (.ics): תזכורת שעובדת גם כשהדף סגור ----------
+$('ics').onclick = () => {
+  if (!current) return;
+  const z = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const f = current.flight;
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//natbag-monitor//pickup//HE', 'BEGIN:VEVENT',
+    `UID:pickup-${f.iata}${f.num}-${current.leaveT}@natbag-monitor`, `DTSTAMP:${z(Date.now())}`,
+    `DTSTART:${z(current.leaveT)}`, `DTEND:${z(current.plan.exitT)}`,
+    `SUMMARY:לצאת לאסוף – ${f.iata}${f.num}${f.cityHe ? ' מ' + f.cityHe : ''}`,
+    `DESCRIPTION:נחיתה ${hhmm(current.est.t)} · יציאה מהטרמינל בערך ${hhmm(current.plan.exitT)}\\nלעדכון: ${location.origin + location.pathname}?f=${f.iata}${f.num}`,
+    'LOCATION:נמל התעופה בן גוריון', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:הגיע הזמן לצאת לנתב"ג', 'TRIGGER:PT0M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = `pickup-${f.iata}${f.num}.ics`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  msg('נוסף קובץ יומן. שימו לב: ביומן השעה לא מתעדכנת אם יש עיכוב – כדאי להציץ כאן לפני היציאה.');
+};
+
+// ---------- זמן נסיעה מהמיקום (מחושב בדפדפן בלבד) ----------
+$('geo').onclick = () => {
+  if (!navigator.geolocation) { msg('הדפדפן לא נותן מיקום. אפשר להקליד את זמן הנסיעה.', true); return; }
+  msg('מאתר מיקום…');
+  navigator.geolocation.getCurrentPosition(p => {
+    $('drive').value = P.driveMinutesFrom(p.coords.latitude, p.coords.longitude);
+    msg(`זמן נסיעה משוער: ${$('drive').value} דק' (לפי מרחק, בלי פקקים). אפשר לתקן ידנית.`);
+    if (current) render(current.flight, current.live, Date.now());
+    save();
+  }, () => msg('לא הצלחתי לקבל מיקום. אפשר להקליד את זמן הנסיעה.', true), { timeout: 10000, maximumAge: 600000 });
+};
+
+function save() {
+  const o = opts();
+  store.set('pk.bags', o.bags ? '1' : '0'); store.set('pk.pp', o.foreign ? 'foreign' : 'il'); store.set('pk.drive', String(o.drive));
+  const q = P.parseQuery($('q').value);
+  if (q && current) history.replaceState(null, '', '?f=' + encodeURIComponent(current.flight.iata + current.flight.num));
+}
+
+// שינוי אפשרות → חישוב מחדש בלי לפנות לשרת
+document.querySelectorAll('input[name=bags],input[name=pp]').forEach(el => el.addEventListener('change', () => { if (current) render(current.flight, current.live, Date.now()); save(); }));
+$('drive').addEventListener('change', () => { if (current) render(current.flight, current.live, Date.now()); save(); });
+$('q').addEventListener('input', () => { chosenKey = null; });
+$('f').addEventListener('submit', e => { e.preventDefault(); run(); });
+if ($('q').value) run();
+</script>
+</body>
+</html>
