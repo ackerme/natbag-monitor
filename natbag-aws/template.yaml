@@ -70,7 +70,7 @@ Resources:
       FunctionName: !If [IsProd, natbag-proxy, natbag-staging-proxy]
       CodeUri: src/proxy/
       Handler: index.handler
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Architectures: [arm64]          # זול ב-20% מ-x86
       MemorySize: 128
       Timeout: 10
@@ -170,7 +170,7 @@ Resources:
       FunctionName: natbag-atc
       CodeUri: src/atc/
       Handler: index.handler
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Architectures: [arm64]
       MemorySize: 128
       Timeout: 900                    # שיחה אחת עד 15 דקות (המקסימום של Lambda); הקוד מסיים אחרי 14
@@ -360,7 +360,7 @@ Resources:
       FunctionName: natbag-user
       CodeUri: src/user/
       Handler: index.handler
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Architectures: [arm64]
       MemorySize: 128
       Timeout: 10
@@ -484,7 +484,7 @@ Resources:
       FunctionName: natbag-killswitch
       CodeUri: src/killswitch/
       Handler: index.handler
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Architectures: [arm64]
       MemorySize: 128
       Timeout: 15
@@ -554,7 +554,7 @@ Resources:
       FunctionName: natbag-healthcheck
       CodeUri: src/healthcheck/
       Handler: index.handler
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Architectures: [arm64]
       MemorySize: 128
       Timeout: 20
@@ -790,7 +790,7 @@ Resources:
       FunctionName: natbag-watcher
       CodeUri: src/watcher/
       Handler: index.handler
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Architectures: [arm64]
       MemorySize: 128
       Timeout: 30
