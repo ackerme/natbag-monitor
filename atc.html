@@ -93,14 +93,14 @@ footer{padding:28px 0 40px;color:var(--dim);font-size:.9rem;border-top:1px solid
   <div class="status" id="status" role="status" aria-live="polite">
     <span class="dot" aria-hidden="true"></span>
     <span id="stTxt">מתחבר…</span>
-    <button class="btn" id="listen" type="button" aria-pressed="false">🔊 האזנה</button>
+    <button class="btn" id="listen" type="button" aria-pressed="false">▶ האזנה ותמלול</button>
   </div>
   <div class="opts">
     <label><input type="checkbox" id="showEn" checked> להציג את המקור באנגלית</label>
   </div>
 
   <ol id="list" aria-label="שידורים אחרונים"></ol>
-  <p class="empty" id="empty">עוד אין שידורים. כשמישהו ידבר בתדר, ההודעה תופיע כאן.</p>
+  <p class="empty" id="empty">עוד אין שידורים. לוחצים "האזנה ותמלול", וכשמישהו ידבר בתדר ההודעה תופיע כאן.</p>
 
   <p class="fine">איך זה עובד: השמע של LiveATC.net (באישורם) עובר תמלול במודל Whisper שאומן על קשר פיקוח, ואז תרגום לפי התבניות הקבועות של שפת הפיקוח; מה שהתבניות לא מכירות מתורגם ב-Amazon Translate (מסומן "תרגום מכונה"). אות הקריאה מושווה למטוסים שברדאר באותו רגע; קו מקווקו סביבו = תוקן לפי הרדאר. מילים בסוגריים מרובעים לא תורגמו.</p>
 </main>
@@ -142,7 +142,8 @@ function render(it, fresh) {
 async function poll() {
   clearTimeout(timer);
   try {
-    const r = await fetch(`${FEED}?since=${since}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    // listen=1 רק כשלחצו "האזנה ותמלול" – רק אז השרת מתמלל. בלי זה רק מציגים את מה שכבר תומלל
+    const r = await fetch(`${FEED}?since=${since}${audio ? '&listen=1' : ''}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
     fails = 0;
@@ -155,15 +156,14 @@ async function poll() {
     $('empty').hidden = list.children.length > 0;
     const st = $('status');
     st.classList.toggle('live', !!j.active);
-    $('stTxt').textContent = j.active
-      ? `חי · שידור אחרון ב-${hms(j.lastIngestAt)}`
-      : j.lastIngestAt ? `שקט בתדר מאז ${hms(j.lastIngestAt)}` : 'התמלול פעיל, עוד לא היו שידורים';
+    $('stTxt').textContent = !audio ? 'התמלול כבוי. לוחצים "האזנה ותמלול" כדי להתחיל.'
+      : j.active ? `חי · שידור אחרון ב-${hms(j.lastIngestAt)}` : 'מאזין ומתמלל… השידור הבא יופיע כאן';
   } catch (e) {
     fails++;
     $('status').classList.remove('live');
     $('stTxt').textContent = fails > 2 ? 'התמלול לא זמין כרגע' : 'מתחבר…';
   }
-  timer = setTimeout(poll, document.hidden ? 15000 : fails > 2 ? 20000 : 3000);
+  timer = setTimeout(poll, !audio || document.hidden ? 15000 : fails > 2 ? 20000 : 3000);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 
@@ -174,18 +174,18 @@ const SRC = ['https://d.liveatc.net/llbg2', 'https://s1-bos.liveatc.net/llbg2', 
 let audio = null;
 $('listen').onclick = () => {
   const b = $('listen');
-  if (audio) { audio.pause(); audio.src = ''; audio = null; b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 האזנה'; return; }
+  if (audio) { audio.pause(); audio.src = ''; audio = null; b.setAttribute('aria-pressed', 'false'); b.textContent = '▶ האזנה ותמלול'; poll(); return; }
   let idx = 0;
   audio = new Audio();
   const tryNext = () => {
     if (!audio) return;
-    if (idx >= SRC.length) { b.textContent = 'השמע לא זמין'; audio = null; b.setAttribute('aria-pressed', 'false'); return; }
+    if (idx >= SRC.length) { b.textContent = '▶ האזנה ותמלול'; $('stTxt').textContent = 'השמע לא זמין כרגע'; audio = null; b.setAttribute('aria-pressed', 'false'); return; }
     audio.src = SRC[idx++] + '?nocache=' + Date.now();
     audio.play().catch(tryNext);
   };
   audio.onerror = tryNext;
   b.setAttribute('aria-pressed', 'true'); b.textContent = '⏹ עצור';
-  tryNext();
+  tryNext(); poll();
 };
 poll();
 </script>

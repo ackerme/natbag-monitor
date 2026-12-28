@@ -74,14 +74,16 @@ test('feed: שומר רק את ה-N האחרונים', async () => {
   } finally { await s.close(); }
 });
 
-test('demand: want=true רק אחרי שהאתר שאל את /feed ב-90 השניות האחרונות', async () => {
+test('demand: want=true רק כשמישהו לחץ האזנה (listen=1) ב-45 השניות האחרונות', async () => {
   let t = 1_000_000;
   const s = await start({ now: () => t });
   try {
     assert.equal((await (await fetch(`${s.base}/demand`)).json()).want, false);
-    await fetch(`${s.base}/feed`);
+    await fetch(`${s.base}/feed`);                                   // סתם פתיחת העמוד – לא מפעיל תמלול
+    assert.equal((await (await fetch(`${s.base}/demand`)).json()).want, false);
+    await fetch(`${s.base}/feed?listen=1`);
     assert.equal((await (await fetch(`${s.base}/demand`)).json()).want, true);
-    t += 91_000;
+    t += 46_000;
     assert.equal((await (await fetch(`${s.base}/atc/demand`)).json()).want, false);
   } finally { await s.close(); }
 });

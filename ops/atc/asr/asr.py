@@ -72,9 +72,14 @@ class Segmenter:
                 self.on_segment(np.concatenate(seg), self.t0)
 
 
-def reader(url, segmenter, stop):
-    """ffmpeg מושך את הממסר ומחזיר PCM; אם נופל – מתחבר שוב."""
+def reader(url, segmenter, stop, want=lambda: True):
+    """ffmpeg מושך את הממסר ומחזיר PCM – רק כשמישהו ביקש תמלול. בלי ביקוש לא מתחברים לממסר בכלל,
+    וכך גם הממסר לא מושך מ-LiveATC (חוץ ממתקשרים לשלוחה 5)."""
     while not stop.is_set():
+        if not want():
+            open(ALIVE, "w").close()        # הבדיקה של Docker: השירות חי, פשוט ממתין
+            time.sleep(3)
+            continue
         cmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-reconnect", "1", "-reconnect_streamed", "1",
                "-reconnect_delay_max", "10", "-i", url, "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"]
         log("מתחבר לממסר")
@@ -85,14 +90,16 @@ def reader(url, segmenter, stop):
                 if time.time() - beat > 5:              # דופק לבדיקת הבריאות של Docker: מקבלים שמע
                     beat = time.time()
                     open(ALIVE, "w").close()
+                    if not want():                      # כולם סגרו – מתנתקים מהממסר
+                        log("אין ביקוש – מתנתק מהממסר")
+                        break
                 buf = p.stdout.read(FRAME * 2)
                 if len(buf) < FRAME * 2:
                     break
                 segmenter.feed(np.frombuffer(buf, dtype=np.int16).astype(np.float32) / 32768.0, time.time())
         finally:
             p.kill()
-        log("החיבור לממסר נותק – מנסה שוב בעוד 5 שניות")
-        time.sleep(5)
+        time.sleep(2)
 
 
 def post(feed_url, token, item):
@@ -172,7 +179,7 @@ def main():
 
     stop = threading.Event()
     threading.Thread(target=worker, args=(q, model, feed_url, token), daemon=True).start()
-    reader(relay, Segmenter(on_segment=on_segment), stop)
+    reader(relay, Segmenter(on_segment=on_segment), stop, want=lambda: wanted(feed_url))
 
 
 if __name__ == "__main__":
