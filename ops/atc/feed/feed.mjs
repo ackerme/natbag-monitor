@@ -109,10 +109,10 @@ export function createFeed({
     const p = url.pathname.replace(/^\/atc(?=\/|$)/, "") || "/";
     if (req.method === "OPTIONS") { res.writeHead(204, { ...cors, "Access-Control-Allow-Methods": "GET", "Access-Control-Max-Age": "86400" }).end(); return; }
     if (p === "/healthz") return send(res, 200, { ok: true, items: items.length, lastIngestAt });
-    // asr שואל: יש מישהו בעמוד? (האתר שואל את /feed כל 3 שניות כשהעמוד פתוח)
-    if (p === "/demand") return send(res, 200, { want: now() - lastViewAt < 90_000, lastViewAt });
+    // asr שואל: מישהו לחץ "האזנה ותמלול"? (האתר שולח listen=1 כל 3 שניות רק כשזה מופעל)
+    if (p === "/demand") return send(res, 200, { want: now() - lastViewAt < 45_000, lastViewAt });
     if (p === "/feed" && req.method === "GET") {
-      lastViewAt = now();
+      if (url.searchParams.get("listen") === "1") lastViewAt = now();
       const since = Number(url.searchParams.get("since")) || 0;
       const out = items.filter(i => i.id > since).slice(-50);
       return send(res, 200, { now: now(), active: now() - lastIngestAt < 10 * 60e3, lastIngestAt, items: out });

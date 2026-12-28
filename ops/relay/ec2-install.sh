@@ -31,9 +31,11 @@ rm -rf "$DIR/src" && mv "$DIR/src.new" "$DIR/src"
 if [ ! -f "$DIR/.env" ]; then
   echo "== יוצר נתיב סודי (פעם אחת)"
   ( umask 077
-    printf 'MOUNT=/%s.mp3\nRELAY_BIND=127.0.0.1\nRELAY_PORT=%s\nALWAYS_ON=true\n' "$(openssl rand -hex 12)" "$PORT" > "$DIR/.env" )
+    printf 'MOUNT=/%s.mp3\nRELAY_BIND=127.0.0.1\nRELAY_PORT=%s\nALWAYS_ON=false\n' "$(openssl rand -hex 12)" "$PORT" > "$DIR/.env" )
 fi
 
+# הממסר מתחבר ל-LiveATC רק כשיש מאזין (מתקשר לשלוחה 5 או "האזנה ותמלול" באתר), לא כל הזמן
+sed -i 's/^ALWAYS_ON=true$/ALWAYS_ON=false/' "$DIR/.env"
 echo "== בונה ומפעיל"
 cd "$DIR/src"
 docker compose --env-file "$DIR/.env" -p natbag-relay up -d --build --remove-orphans
