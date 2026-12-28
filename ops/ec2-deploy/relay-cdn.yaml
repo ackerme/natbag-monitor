@@ -15,6 +15,15 @@ Parameters:
 Resources:
   RelayCdn:
     Type: AWS::CloudFront::Distribution
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_68
+            comment: "WAF עולה לפחות 5 דולר בחודש; אין כאן טופס או API – רק GET לשידור, והנתיב הסודי הוא ההגנה"
+          - id: CKV_AWS_174
+            comment: "כתובת ברירת המחדל של CloudFront (*.cloudfront.net) לא מאפשרת לקבוע TLS מינימלי; תעודה משלך מחייבת דומיין"
+          - id: CKV_AWS_86
+            comment: "לוגים של CloudFront נכתבים ל-S3 בתשלום; הממסר עצמו רושם כל מאזין, ובדיקת הזמינות רצה כל 10 דקות"
     Properties:
       DistributionConfig:
         Enabled: true
@@ -33,7 +42,7 @@ Resources:
               OriginKeepaliveTimeout: 60
         DefaultCacheBehavior:
           TargetOriginId: relay
-          ViewerProtocolPolicy: allow-all          # ימות המשיח – http או https
+          ViewerProtocolPolicy: https-only         # ימות המשיח משתמשת ב-https; כך הנתיב הסודי לא עובר בטקסט גלוי
           AllowedMethods: [GET, HEAD]
           CachedMethods: [GET, HEAD]
           Compress: false
