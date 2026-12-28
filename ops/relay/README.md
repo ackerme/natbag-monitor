@@ -85,6 +85,8 @@ https://<שם-המכונה>.<tailnet>.ts.net/llbg.mp3
    ```
 5. **בדיקה מבחוץ:** `curl -s --max-time 10 https://natbag-relay.<tailnet>.ts.net/<הנתיב>.mp3 -o t.mp3 && ls -l t.mp3`.
 
+**ניטור:** `.github/workflows/uptime.yml` בודק כל 10 דקות ש-`/healthz` עונה ושהממסר מחובר לשידור (`upstream: true`). אם לא – הריצה נכשלת ו-GitHub שולח מייל.
+
 **ניהול:** `docker logs natbag-relay-relay-1` (לוגים), `docker compose -p natbag-relay down` (עצירה). `/healthz` לא חושף את הנתיב הסודי.
 
 ## מעבר לשרת בענן עם Ansible
