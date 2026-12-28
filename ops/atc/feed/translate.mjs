@@ -21,7 +21,7 @@ const HEB_LETTER = { A: "אלפא", B: "בראבו", C: "צ'רלי", D: "דלת�
  * טקסט מהתמלול → טקסט מנורמל: אותיות קטנות, ספרות מחוברות, "decimal" → נקודה, אלפים ומאות, FL.
  */
 export function normalize(text) {
-  let s = ` ${String(text || "").toLowerCase().replace(/[^a-z0-9.\s-]/g, " ").replace(/\s+/g, " ")} `;
+  let s = ` ${String(text || "").toLowerCase().replace(/[^a-z0-9.\s-]/g, " ").replace(/(?<!\d)\.|\.(?!\d)/g, " ").replace(/\s+/g, " ")} `;
   s = s.replace(/\bel al\b|\belal\b|\bell al\b/g, "elal").replace(/\bsun d or\b|\bsun dor\b/g, "sundor").replace(/\bwizz air\b|\bwiz air\b/g, "wizzair")
        .replace(/\bx ray\b/g, "xray").replace(/\bfl\b/g, "flight level").replace(/\bfeet\b|\bft\b/g, "feet");
   // מילים לספרות
