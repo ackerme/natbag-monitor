@@ -2,8 +2,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { getIvrToken, _resetCache } from '../natbag-aws/src/proxy/secret.mjs';
-import * as atcSecret from '../natbag-aws/src/atc/secret.mjs';
-import { readFileSync } from 'node:fs';
 
 const env = { IVR_TOKEN_PARAM: '/natbag/ivr/token', IVR_TOKEN: 'from-env' };
 beforeEach(() => _resetCache());
@@ -31,11 +29,4 @@ test('שגיאה אחרת (הרשאות/רשת) – null, כדי שהקו לא �
 
 test('בלי IVR_TOKEN_PARAM – רק משתנה הסביבה, בלי SSM', async () => {
   assert.equal(await getIvrToken({ ssmSend: async () => { throw new Error('should not call'); }, env: { IVR_TOKEN: 'x' } }), 'x');
-});
-
-test('הקובץ זהה בשתי הפונקציות', () => {
-  const a = readFileSync(new URL('../natbag-aws/src/proxy/secret.mjs', import.meta.url), 'utf8');
-  const b = readFileSync(new URL('../natbag-aws/src/atc/secret.mjs', import.meta.url), 'utf8');
-  assert.equal(a, b);
-  assert.equal(typeof atcSecret.getIvrToken, 'function');
 });

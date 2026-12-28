@@ -151,87 +151,6 @@ Resources:
       Principal: "*"
       InvokedViaFunctionUrl: true
 
-  # ───────────── שלוחה 5: קולות הקשר של נתב"ג (LiveATC, באישורם) – רץ רק כשמתקשרים ─────────────
-  AtcFunction:
-    Type: AWS::Serverless::Function
-    Condition: IsProd
-    Metadata:
-      checkov:
-        skip:
-          - id: CKV_AWS_116
-            comment: "DLQ: מופעלת סינכרונית מ-Function URL (שיחה טלפונית); אין אירוע לשמור לניסיון חוזר"
-          - id: CKV_AWS_117
-            comment: "VPC: פונה רק לשידור ציבורי באינטרנט; VPC היה מחייב NAT Gateway (כ-32 דולר בחודש)"
-          - id: CKV_AWS_115
-            comment: "Concurrency: מכסת החשבון קטנה ולא מאפשרת שמירה; ההגנה היא טוקן + Budget + Kill Switch"
-          - id: CKV_AWS_173
-            comment: "Env encryption: מוצפן ב-AWS-managed key כברירת מחדל; מפתח KMS משלך עולה דולר בחודש"
-    Properties:
-      FunctionName: natbag-atc
-      CodeUri: src/atc/
-      Handler: index.handler
-      Runtime: nodejs24.x
-      Architectures: [arm64]
-      MemorySize: 128
-      Timeout: 900                    # שיחה אחת עד 15 דקות (המקסימום של Lambda); הקוד מסיים אחרי 14
-      LoggingConfig:
-        LogGroup: !Ref AtcLogGroup
-      Environment:
-        Variables:
-          UPSTREAM_URL: http://d.liveatc.net/llbg2
-          IVR_TOKEN_PARAM: /natbag/ivr/token
-          # כפתור "קשר מגדל" באתר: /live.mp3 בלי סיסמה, רק מהאתר הזה (גיבוי כשהדפדפן לא מגיע ל-LiveATC)
-          SITE_ORIGINS: !Ref SiteOrigin
-          IVR_TOKEN: !Ref IvrToken             # גיבוי לתקופת מעבר בלבד
-      Policies:
-        - Statement:
-            - Effect: Allow
-              Action: ssm:GetParameter
-              Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/natbag/ivr/*
-
-  AtcLogGroup:
-    Type: AWS::Logs::LogGroup
-    Condition: IsProd
-    Metadata:
-      checkov:
-        skip:
-          - id: CKV_AWS_158
-            comment: "מפתח KMS משלך עולה דולר בחודש; הלוגים מוצפנים ב-AWS ונשמרים 3 ימים"
-    Properties:
-      LogGroupName: /aws/lambda/natbag-atc
-      RetentionInDays: 3
-
-  AtcUrl:
-    Type: AWS::Lambda::Url
-    Condition: IsProd
-    Metadata:
-      checkov:
-        skip:
-          - id: CKV_AWS_258
-            comment: "ימות המשיח והדפדפן לא יודעים להזדהות מול AWS; ההגנה: מפתח בכתובת (טלפון), Referer של האתר (/live.mp3), Budget ו-Kill Switch"
-    Properties:
-      TargetFunctionArn: !GetAtt AtcFunction.Arn
-      AuthType: NONE
-      InvokeMode: RESPONSE_STREAM     # מזרים שמע תוך כדי, במקום לחכות לסוף
-
-  AtcUrlPublicInvokeUrl:
-    Type: AWS::Lambda::Permission
-    Condition: IsProd
-    Properties:
-      FunctionName: !Ref AtcFunction
-      Action: lambda:InvokeFunctionUrl
-      Principal: "*"
-      FunctionUrlAuthType: NONE
-
-  AtcUrlPublicInvokeFunction:
-    Type: AWS::Lambda::Permission
-    Condition: IsProd
-    Properties:
-      FunctionName: !Ref AtcFunction
-      Action: lambda:InvokeFunction
-      Principal: "*"
-      InvokedViaFunctionUrl: true
-
   # ───────────── חשבונות משתמשים: Cognito + API Gateway (JWT) + natbag-user ─────────────
   # התחברות במייל וסיסמה בדף ההתחברות של Cognito (Hosted UI) עם PKCE. האתר מקבל ID token,
   # ו-API Gateway מאמת אותו (חתימה, תוקף, issuer, client) לפני שהבקשה מגיעה ל-Lambda.
@@ -493,14 +412,13 @@ Resources:
       Environment:
         Variables:
           TARGET_FUNCTION: !Ref ProxyFunction
-          TARGET_FUNCTIONS: !Sub "${ProxyFunction},${AtcFunction}"
+          TARGET_FUNCTIONS: !Ref ProxyFunction
       Policies:
         - Statement:
             - Effect: Allow
               Action: lambda:PutFunctionConcurrency
               Resource:
                 - !GetAtt ProxyFunction.Arn
-                - !GetAtt AtcFunction.Arn
       Events:
         BudgetAlert:
           Type: SNS
@@ -626,53 +544,6 @@ Resources:
       AlarmActions: [!Ref OpsAlertTopic]
       OKActions: [!Ref OpsAlertTopic]
 
-  # שלוחה 5: כל הפעלה מחזיקה את ה-Lambda עד 14 דקות – הרבה הפעלות = שימוש חריג (או מישהו שמצא את הכתובת)
-  AlarmAtcInvocationsHigh:
-    Type: AWS::CloudWatch::Alarm
-    Condition: IsProd
-    Properties:
-      AlarmName: natbag-atc-invocations-high
-      AlarmDescription: יותר מ-60 חיבורים בשעה לקולות הקשר (שלוחה 5 + גיבוי האתר) – לבדוק שאין שימוש לרעה
-      Namespace: AWS/Lambda
-      MetricName: Invocations
-      Dimensions: [{ Name: FunctionName, Value: !Ref AtcFunction }]
-      Statistic: Sum
-      Period: 3600
-      EvaluationPeriods: 1
-      Threshold: 60
-      ComparisonOperator: GreaterThanThreshold
-      TreatMissingData: notBreaching
-      AlarmActions: [!Ref OpsAlertTopic]
-      OKActions: [!Ref OpsAlertTopic]
-
-  AlarmAtcErrors:
-    Type: AWS::CloudWatch::Alarm
-    Condition: IsProd
-    Properties:
-      AlarmName: natbag-atc-errors
-      AlarmDescription: שגיאות או חסימות בשלוחה 5 (קולות הקשר)
-      Metrics:
-        - Id: total
-          Expression: "errors + throttles"
-          Label: errors+throttles
-        - Id: errors
-          ReturnData: false
-          MetricStat:
-            Metric: { Namespace: AWS/Lambda, MetricName: Errors, Dimensions: [{ Name: FunctionName, Value: !Ref AtcFunction }] }
-            Period: 300
-            Stat: Sum
-        - Id: throttles
-          ReturnData: false
-          MetricStat:
-            Metric: { Namespace: AWS/Lambda, MetricName: Throttles, Dimensions: [{ Name: FunctionName, Value: !Ref AtcFunction }] }
-            Period: 300
-            Stat: Sum
-      EvaluationPeriods: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-      AlarmActions: [!Ref OpsAlertTopic]
-      OKActions: [!Ref OpsAlertTopic]
 
   # השרת איטי: p90 מעל 4 שניות, 15 דקות ברצף
   AlarmProxySlow:
@@ -916,10 +787,6 @@ Outputs:
   HealthCheck:
     Description: פתח בדפדפן לבדיקה
     Value: !Sub "${ProxyUrl.FunctionUrl}health"
-  AtcStreamUrl:
-    Condition: IsProd
-    Description: "שלוחה 5: הכתובת לימות המשיח (שידור חי אינטרנטי) – להוסיף בסוף <ATC_KEY>.mp3 (ראו natbag-aws/README)"
-    Value: !GetAtt AtcUrl.FunctionUrl
   UserApiUrl:
     Condition: IsProd
     Description: API של חשבונות המשתמשים
