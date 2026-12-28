@@ -43,11 +43,13 @@ cd "$DIR/src"
 docker compose --env-file "$DIR/.env" -p natbag-atc up -d --build --remove-orphans
 
 if command -v tailscale >/dev/null; then
-  echo "== Funnel: /atc → feed"
-  tailscale funnel --bg --set-path /atc http://127.0.0.1:8200 >/dev/null
+  echo "== Funnel: :8443/atc → feed"
+  # לא על 443! השרת משותף, ו-443 שייך לשרת האינטרנט של אתר אחר (Caddy). Funnel על 443 מונע ממנו לעלות.
+  tailscale funnel --bg --https=8443 --set-path /atc http://127.0.0.1:8200 >/dev/null
   tailscale funnel status
 fi
 
 echo "== בודק"
 for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8200/healthz 2>/dev/null && { echo; break; }; sleep 2; done
+echo "== asr (30 שורות אחרונות)"; sleep 20; docker logs --tail 30 natbag-atc-asr-1 2>&1 || true
 echo "המודל נטען ברקע. מעקב: docker logs -f natbag-atc-asr-1   (מחכים ל\"המודל נטען\" ואז ל\"תומלל\")"

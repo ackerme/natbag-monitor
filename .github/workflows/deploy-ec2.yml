@@ -27,7 +27,7 @@ env:
   ROLE_ARN: arn:aws:iam::390117819137:role/gha-natbag-ec2-deploy
   REGION: il-central-1
   INSTANCE: i-067f4b76c6701e0c3
-  PUBLIC: https://natbag-relay.taile28b6f.ts.net
+  PUBLIC: https://natbag-relay.taile28b6f.ts.net:8443   # לא 443: השרת משותף, ו-443 שייך לאתר אחר עליו
 
 jobs:
   deploy:
