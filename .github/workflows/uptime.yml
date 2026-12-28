@@ -23,6 +23,7 @@ jobs:
     env:
       SITE: https://ackerme.github.io/natbag-monitor/
       API: https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws
+      RELAY: https://natbag-relay.taile28b6f.ts.net
     steps:
       - name: בדיקות
         shell: bash
@@ -49,4 +50,6 @@ jobs:
           check "נתוני מטוסים"    "$API/aircraft?lat=32.0055&lon=34.8854&dist=43" '(.ac // .aircraft // []) | type == "array"'
           # בדיקת הזמינות ב-AWS רצה כל 5 דקות – אם לא רצה 20 דקות, משהו נתקע
           check "בדיקת AWS רצה"   "$API/stats"   '.status.lastCheck.t > (now * 1000 - 20 * 60 * 1000)'
+          # ממסר השמע של שלוחה 5 (EC2 + Tailscale Funnel): עונה ומחובר לשידור של LiveATC
+          check "ממסר שלוחה 5"    "$RELAY/healthz" '.ok == true and .upstream == true'
           exit $fail
