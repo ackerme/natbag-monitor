@@ -74,3 +74,8 @@ test('translate: בלי אף תבנית – he=null, ודאות נמוכה', () 
   assert.equal(r.he, null);
   assert.equal(r.confidence, 'low');
 });
+
+test('translate: ביטוי שחוזר ברצף מוצג פעם אחת', () => {
+  const r = translate('runway two one cleared to land cleared to land cleared to land cleared to land', []);
+  assert.equal(r.he, 'מסלול 21, מאושר לנחות');
+});
