@@ -13,8 +13,10 @@
 //   GET /stats                                       → סטטיסטיקה יומית ומצב המערכת (לדף stats.html)
 //   GET /tracked                                     → הטיסות הכי נעקבות ב-Flightradar24 (לא רשמי)
 //   GET /flight?num=580                            → מידע על טיסה (JSON, לבדיקה)
+//   POST /translate                                  → תרגום מכונה לתמלול קשר המגדל (סוד, תקרה יומית)
 //   GET|POST /ivr                                    → קו טלפוני דרך "ימות המשיח"
 
+import { translateRoute } from "./mt.mjs";
 import { gzipSync } from "node:zlib";
 import { summarizeStats, israelDates, fromDynamo, ivrUsage } from "./stats.mjs";
 import { getIvrToken } from "./secret.mjs";
@@ -370,6 +372,7 @@ export const handler = async (event) => {
   const path = event?.rawPath || "/";
   if (method === "OPTIONS") return { statusCode: 204, headers: {} };
   if (path === "/ivr" && (method === "GET" || method === "POST")) return ivrResponse(event);
+  if (path === "/translate" && method === "POST") return translateRoute(event);   // רק לשירות התמלול (עם סוד)
   if (method !== "GET") return respond(405, { error: "רק GET" }, event);
 
   if (path === "/mil") {

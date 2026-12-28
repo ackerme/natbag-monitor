@@ -85,3 +85,19 @@ test('demand: want=true רק אחרי שהאתר שאל את /feed ב-90 השנ�
     assert.equal((await (await fetch(`${s.base}/atc/demand`)).json()).want, false);
   } finally { await s.close(); }
 });
+
+test('ingest: משפט שהתבניות לא כיסו נשלח לתרגום מכונה עם הסוד; משפט מלא – לא', async () => {
+  const sent = [];
+  const fetchImpl = async (url, opts) => {
+    if (String(url).endsWith('/translate')) { sent.push({ h: opts.headers['X-Atc-Token'], b: JSON.parse(opts.body).text }); return { ok: true, json: async () => ({ he: 'זהירות, ציפורים בגישה הסופית' }) }; }
+    return fakeProxy();
+  };
+  const s = await start({ fetchImpl, translateToken: 'mt-secret' });
+  try {
+    await post(s.base, { text: 'caution birds reported on final' });
+    await post(s.base, { text: 'El Al zero zero one runway three zero cleared to land' });
+    assert.deepEqual(sent, [{ h: 'mt-secret', b: 'caution birds reported on final' }]);
+    assert.equal(s.items[0].mt, 'זהירות, ציפורים בגישה הסופית');
+    assert.equal(s.items[1].mt, null);
+  } finally { await s.close(); }
+});

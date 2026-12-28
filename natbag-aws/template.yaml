@@ -72,6 +72,8 @@ Resources:
           METRICS_NAMESPACE: !If [IsProd, Natbag, ""]   # ב-staging לא שולחים מדדים (נשארים ב-Free Tier)
           STAGE: !Ref Stage
           STATS_TABLE: !If [IsProd, natbag-watch, ""]   # לנתיב /stats, וספירת שיחות הקו (רק רשומות ivr#)
+          ATC_TOKEN_PARAM: !If [IsProd, /natbag/atc/token, ""]   # /translate: הסוד של שירות התמלול (SecureString)
+          MT_DAILY_CHARS: "50000"                              # תקרת תווים לתרגום ביום (≈1.5M בחודש)
       Policies:
         - Statement:
             - Effect: Allow
@@ -79,17 +81,23 @@ Resources:
               Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/natbag/opensky/*
             - Effect: Allow
               Action: ssm:GetParameter
-              Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/natbag/ivr/*
+              Resource:
+                - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/natbag/ivr/*
+                - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/natbag/atc/*
+            # תרגום מכונה לתמלול קשר המגדל (אין משאב ספציפי ל-TranslateText)
+            - Effect: Allow
+              Action: translate:TranslateText
+              Resource: "*"
             - Effect: Allow
               Action: dynamodb:BatchGetItem
               Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/natbag-watch
-            # כתיבה רק לרשומות סטטיסטיקת הטלפון (ivr#...), לא לשאר הטבלה
+            # כתיבה רק לסטטיסטיקת הטלפון (ivr#...) ולמונה התרגום (mt#...), לא לשאר הטבלה
             - Effect: Allow
               Action: dynamodb:UpdateItem
               Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/natbag-watch
               Condition:
                 ForAllValues:StringLike:
-                  dynamodb:LeadingKeys: ["ivr#*"]
+                  dynamodb:LeadingKeys: ["ivr#*", "mt#*"]
 
   ProxyLogGroup:
     Type: AWS::Logs::LogGroup

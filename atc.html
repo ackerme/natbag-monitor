@@ -66,6 +66,7 @@ ol#list li.new{animation:flash 1.2s ease-out}
 .conf{font-size:.75rem;border:1px solid var(--rule);border-radius:999px;padding:0 7px}
 .conf.high{border-color:var(--ok);color:var(--ok)} .conf.low{border-color:var(--alarm);color:var(--alarm)}
 .hide-en .en{display:none}
+.mtag{font-size:.72rem;font-weight:400;color:var(--dim);border:1px solid var(--rule);border-radius:999px;padding:0 6px;vertical-align:2px;white-space:nowrap}
 .empty{color:var(--dim);padding:28px 0;text-align:center}
 .fine{color:var(--dim);font-size:.85rem;margin-top:22px;max-width:64ch}
 footer{padding:28px 0 40px;color:var(--dim);font-size:.9rem;border-top:1px solid var(--rule)}
@@ -101,7 +102,7 @@ footer{padding:28px 0 40px;color:var(--dim);font-size:.9rem;border-top:1px solid
   <ol id="list" aria-label="שידורים אחרונים"></ol>
   <p class="empty" id="empty">עוד אין שידורים. כשמישהו ידבר בתדר, ההודעה תופיע כאן.</p>
 
-  <p class="fine">איך זה עובד: השמע של LiveATC.net (באישורם) עובר תמלול במודל Whisper שאומן על קשר פיקוח, ואז תרגום לפי התבניות הקבועות של שפת הפיקוח. אות הקריאה מושווה למטוסים שברדאר באותו רגע; קו מקווקו סביבו = תוקן לפי הרדאר. מילים בסוגריים מרובעים לא תורגמו.</p>
+  <p class="fine">איך זה עובד: השמע של LiveATC.net (באישורם) עובר תמלול במודל Whisper שאומן על קשר פיקוח, ואז תרגום לפי התבניות הקבועות של שפת הפיקוח; מה שהתבניות לא מכירות מתורגם ב-Amazon Translate (מסומן "תרגום מכונה"). אות הקריאה מושווה למטוסים שברדאר באותו רגע; קו מקווקו סביבו = תוקן לפי הרדאר. מילים בסוגריים מרובעים לא תורגמו.</p>
 </main>
 
 <footer>
@@ -127,7 +128,8 @@ function render(it, fresh) {
   const airline = it.callsign ? AIRLINE[it.callsign.slice(0, 3)] : null;
   const role = it.from === 'atc' ? '<span class="role">הפקח אל</span>' : it.from === 'pilot' ? '<span class="role pilot">הטייס של</span>' : '';
   const plane = it.plane ? [it.plane.type, it.plane.distKm != null ? `${it.plane.distKm} ק"מ` : null, it.plane.altM ? `${it.plane.altM.toLocaleString('he-IL')} מ'` : (it.plane.altM === 0 ? 'על הקרקע' : null)].filter(Boolean).join(' · ') : '';
-  const he = it.he ? esc(it.he).replace(/\[([^\]]+)\]/g, '<span class="left" dir="ltr">[$1]</span>') : '<span class="left">לא תורגם</span>';
+  const he = it.confidence !== 'high' && it.mt ? `${esc(it.mt)} <span class="mtag">תרגום מכונה</span>`
+    : it.he ? esc(it.he).replace(/\[([^\]]+)\]/g, '<span class="left" dir="ltr">[$1]</span>') : '<span class="left">לא תורגם</span>';
   const [cc, ct] = CONF[it.confidence] || CONF.low;
   li.innerHTML =
     `<time class="time">${hms(it.t)}</time>` +
