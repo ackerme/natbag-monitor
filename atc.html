@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>קשר המגדל בעברית · מוניטור נתב"ג</title>
+<meta name="description" content="השידורים בין הפקחים לטייסים בנתב&quot;ג, מתומללים ומתורגמים לעברית בזמן אמת.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#29363d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --scope:#29363d; --panel:#313f47; --rule:#46565f; --map:#5d6f78;
+  --ink:#e4e9eb; --dim:#9daab1; --amber:#e8b23a; --pale:#9fcbdc; --alarm:#e0533d; --ok:#7cc59a;
+  --sans:'IBM Plex Sans Hebrew',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--scope);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6}
+a{color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.wrap{max-width:820px;margin:0 auto;padding:0 24px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+.bar{position:sticky;top:0;z-index:20;background:var(--scope);border-bottom:1px solid var(--rule)}
+.bar .wrap{max-width:1120px;display:flex;align-items:center;gap:28px;height:56px}
+.brand{font-weight:700;text-decoration:none;font-size:1.05rem;white-space:nowrap}
+.bar nav{display:flex;gap:22px;margin-inline-start:auto;font-size:.95rem}
+.bar nav a{text-decoration:none;color:var(--dim);padding:4px 0;border-bottom:2px solid transparent;white-space:nowrap}
+.bar nav a:hover,.bar nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+@media (max-width:820px){
+  .bar .wrap{height:auto;flex-wrap:wrap;gap:6px 18px;padding-block:10px}
+  .bar nav{order:3;width:100%;margin:0;overflow-x:auto;gap:18px}
+}
+main.wrap{padding-top:40px;padding-bottom:56px}
+h1{font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.lede{color:var(--dim);margin:12px 0 22px;max-width:56ch}
+
+.status{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--rule);background:var(--panel);border-radius:3px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--map);flex:none}
+.status.live .dot{background:var(--alarm);box-shadow:0 0 0 0 rgba(224,83,61,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(224,83,61,0)}100%{box-shadow:0 0 0 0 rgba(224,83,61,0)}}
+@media (prefers-reduced-motion:reduce){.status.live .dot{animation:none}}
+#stTxt{flex:1;min-width:180px}
+.btn{font:inherit;font-weight:500;padding:7px 14px;border-radius:3px;border:1px solid var(--rule);background:none;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{background:var(--scope)}
+.btn[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+.opts{display:flex;gap:18px;margin:14px 0 6px;color:var(--dim);font-size:.92rem;flex-wrap:wrap}
+.opts label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+
+ol#list{list-style:none;margin-top:14px}
+ol#list li{padding:14px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+ol#list li.new{animation:flash 1.2s ease-out}
+@keyframes flash{from{background:rgba(232,178,58,.12)}to{background:transparent}}
+.time{font-family:var(--mono);color:var(--dim);font-size:.85rem;direction:ltr;padding-top:3px}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem;color:var(--dim)}
+.who .role{font-weight:500;color:var(--ink)}
+.who .role.pilot{color:var(--pale)}
+.cs{font-family:var(--mono);direction:ltr;background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:0 6px;color:var(--ink)}
+.cs.fuzzy{border-style:dashed}
+.he{grid-column:2;font-size:1.15rem;font-weight:500;line-height:1.45}
+.he .left{color:var(--dim);font-weight:400}
+.en{grid-column:2;font-family:var(--mono);font-size:.82rem;color:var(--dim);direction:ltr;text-align:left}
+.conf{font-size:.75rem;border:1px solid var(--rule);border-radius:999px;padding:0 7px}
+.conf.high{border-color:var(--ok);color:var(--ok)} .conf.low{border-color:var(--alarm);color:var(--alarm)}
+.hide-en .en{display:none}
+.empty{color:var(--dim);padding:28px 0;text-align:center}
+.fine{color:var(--dim);font-size:.85rem;margin-top:22px;max-width:64ch}
+footer{padding:28px 0 40px;color:var(--dim);font-size:.9rem;border-top:1px solid var(--rule)}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="index.html">מוניטור נתב"ג</a>
+    <nav aria-label="ניווט ראשי">
+      <a href="monitor.html">רדאר</a>
+      <a href="atc.html" aria-current="page">קשר מגדל</a>
+      <a href="pickup.html">לאסוף מהשדה</a>
+      <a href="stats.html">סטטיסטיקה</a>
+      <a href="index.html#phone">קו טלפוני</a>
+      <a href="account.html">החשבון שלי</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>קשר המגדל, בעברית</h1>
+  <p class="lede">השיחות בין הפקחים לטייסים בנתב"ג, מתומללות ומתורגמות לעברית תוך שניות, עם המטוס שאליו פונים. התמלול אוטומטי ויכול לטעות – המקור באנגלית מופיע מתחת לכל הודעה.</p>
+
+  <div class="status" id="status" role="status" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span>
+    <span id="stTxt">מתחבר…</span>
+    <button class="btn" id="listen" type="button" aria-pressed="false">🔊 האזנה</button>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="showEn" checked> להציג את המקור באנגלית</label>
+  </div>
+
+  <ol id="list" aria-label="שידורים אחרונים"></ol>
+  <p class="empty" id="empty">עוד אין שידורים. כשמישהו ידבר בתדר, ההודעה תופיע כאן.</p>
+
+  <p class="fine">איך זה עובד: השמע של LiveATC.net (באישורם) עובר תמלול במודל Whisper שאומן על קשר פיקוח, ואז תרגום לפי התבניות הקבועות של שפת הפיקוח. אות הקריאה מושווה למטוסים שברדאר באותו רגע; קו מקווקו סביבו = תוקן לפי הרדאר. מילים בסוגריים מרובעים לא תורגמו.</p>
+</main>
+
+<footer>
+  <div class="wrap">שמע באדיבות <a href="https://www.liveatc.net/search/?icao=LLBG" target="_blank" rel="noopener">LiveATC.net</a>. מידע על תנועה אווירית בלבד – לא מקור רשמי ולא לשימוש תפעולי.</div>
+</footer>
+
+<script>
+"use strict";
+const FEED = 'https://natbag-relay.taile28b6f.ts.net/atc/feed';
+const AIRLINE = { ELY: 'אל על', ISR: 'ישראייר', AIZ: 'ארקיע', ERO: 'סאן דור', WZZ: 'וויז אייר', RYR: 'ריינאייר', EZY: 'איזיג\'ט',
+  DLH: 'לופטהנזה', BAW: 'בריטיש איירווייז', AFR: 'אייר פראנס', THY: 'טורקיש', AEE: 'אגיאן', DAL: 'דלתא', UAL: 'יונייטד',
+  AAL: 'אמריקן', SWR: 'סוויס', AUA: 'אוסטריאן', KLM: 'KLM', UAE: 'אמירייטס', ETD: 'אתיחאד', FDB: 'פליי דובאי', PGT: 'פגסוס',
+  ITY: 'ITA', TRA: 'טרנסאוויה', AFL: 'אירופלוט', LOT: 'LOT', CYP: 'סייפרוס', ETH: 'אתיופיאן', AIC: 'אייר אינדיה', VLG: 'וואלינג', BBG: 'בלובירד' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hms = ms => new Date(ms).toLocaleTimeString('he-IL', { timeZone: 'Asia/Jerusalem', hour12: false });
+const CONF = { high: ['high', 'ודאות גבוהה'], medium: ['medium', 'ודאות בינונית'], low: ['low', 'ודאות נמוכה'] };
+let since = 0, fails = 0, timer = null;
+
+function render(it, fresh) {
+  const li = document.createElement('li');
+  if (fresh) li.className = 'new';
+  const airline = it.callsign ? AIRLINE[it.callsign.slice(0, 3)] : null;
+  const role = it.from === 'atc' ? '<span class="role">הפקח אל</span>' : it.from === 'pilot' ? '<span class="role pilot">הטייס של</span>' : '';
+  const plane = it.plane ? [it.plane.type, it.plane.distKm != null ? `${it.plane.distKm} ק"מ` : null, it.plane.altM ? `${it.plane.altM.toLocaleString('he-IL')} מ'` : (it.plane.altM === 0 ? 'על הקרקע' : null)].filter(Boolean).join(' · ') : '';
+  const he = it.he ? esc(it.he).replace(/\[([^\]]+)\]/g, '<span class="left" dir="ltr">[$1]</span>') : '<span class="left">לא תורגם</span>';
+  const [cc, ct] = CONF[it.confidence] || CONF.low;
+  li.innerHTML =
+    `<time class="time">${hms(it.t)}</time>` +
+    `<div class="who">${role}${it.callsign ? `<span class="cs${it.match === 'fuzzy' ? ' fuzzy' : ''}" title="${it.match === 'fuzzy' ? 'תוקן לפי הרדאר' : it.match === 'exact' ? 'נמצא ברדאר' : 'לא נמצא ברדאר'}">${esc(it.callsign)}</span>` : ''}` +
+    `${airline ? `<span>${esc(airline)}</span>` : ''}${plane ? `<span>${esc(plane)}</span>` : ''}<span class="conf ${cc}">${ct}</span></div>` +
+    `<div class="he">${he}</div><div class="en">${esc(it.en)}</div>`;
+  return li;
+}
+
+async function poll() {
+  clearTimeout(timer);
+  try {
+    const r = await fetch(`${FEED}?since=${since}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    fails = 0;
+    const list = $('list');
+    for (const it of j.items) {
+      list.prepend(render(it, since > 0));
+      since = Math.max(since, it.id);
+    }
+    while (list.children.length > 100) list.lastChild.remove();
+    $('empty').hidden = list.children.length > 0;
+    const st = $('status');
+    st.classList.toggle('live', !!j.active);
+    $('stTxt').textContent = j.active
+      ? `חי · שידור אחרון ב-${hms(j.lastIngestAt)}`
+      : j.lastIngestAt ? `שקט בתדר מאז ${hms(j.lastIngestAt)}` : 'התמלול פעיל, עוד לא היו שידורים';
+  } catch (e) {
+    fails++;
+    $('status').classList.remove('live');
+    $('stTxt').textContent = fails > 2 ? 'התמלול לא זמין כרגע' : 'מתחבר…';
+  }
+  timer = setTimeout(poll, document.hidden ? 15000 : fails > 2 ? 20000 : 3000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+
+$('showEn').addEventListener('change', e => document.body.classList.toggle('hide-en', !e.target.checked));
+
+// האזנה – ישירות מ-LiveATC (כמו כפתור "קשר מגדל" ברדאר)
+const SRC = ['https://d.liveatc.net/llbg2', 'https://s1-bos.liveatc.net/llbg2', 'https://s1-fmt2.liveatc.net/llbg2'];
+let audio = null;
+$('listen').onclick = () => {
+  const b = $('listen');
+  if (audio) { audio.pause(); audio.src = ''; audio = null; b.setAttribute('aria-pressed', 'false'); b.textContent = '🔊 האזנה'; return; }
+  let idx = 0;
+  audio = new Audio();
+  const tryNext = () => {
+    if (!audio) return;
+    if (idx >= SRC.length) { b.textContent = 'השמע לא זמין'; audio = null; b.setAttribute('aria-pressed', 'false'); return; }
+    audio.src = SRC[idx++] + '?nocache=' + Date.now();
+    audio.play().catch(tryNext);
+  };
+  audio.onerror = tryNext;
+  b.setAttribute('aria-pressed', 'true'); b.textContent = '⏹ עצור';
+  tryNext();
+};
+poll();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 // המתרגם של שפת הפיקוח – משפטים אמיתיים בסגנון נתב"ג
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalize, findCallsign, translate } from '../natbag-aws/src/atcfeed/translate.mjs';
+import { normalize, findCallsign, translate } from '../ops/atc/feed/translate.mjs';
 
 const radar = [{ cs: 'ELY001' }, { cs: 'ELY582' }, { cs: 'WZZ907E' }, { cs: 'ISR123' }, { cs: 'RYR4AB' }, { cs: 'DLH686' }];
 
@@ -12,6 +12,8 @@ test('normalize: מילים לספרות, תדרים, אלפים, FL', () => {
   assert.equal(normalize('climb flight level two four zero'), 'climb FL240');
   assert.equal(normalize('niner tree fife'), '935');
   assert.equal(normalize('squawk seven seven zero zero'), 'squawk 7700');
+  // Whisper מוסיף פיסוק; נקודה נשמרת רק בין ספרות
+  assert.equal(normalize('Contact tower 118.2. Good day.'), 'contact tower 118.2 good day');
 });
 
 test('findCallsign: מדויק, עם אות בסוף, וטעות של ספרה אחת', () => {

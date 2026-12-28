@@ -1,0 +1,43 @@
+# תמלול ותרגום קשר המגדל של נתב"ג (באישור LiveATC.net)
+#   asr  – שומע את ממסר שלוחה 5, מפצל לשידורים ומתמלל לאנגלית
+#   feed – מתרגם לעברית, משייך למטוסים ברדאר, ומגיש לאתר (דרך Tailscale Funnel תחת /atc)
+# ההתקנה: ops/atc/ec2-install.sh. ההגדרות (טוקן, כתובת הממסר) ב-/opt/natbag-atc/.env
+name: natbag-atc
+
+services:
+  feed:
+    build: ./feed
+    environment:
+      INGEST_TOKEN: ${INGEST_TOKEN:?}
+      PROXY_URL: ${PROXY_URL:-https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/}
+      SITE_ORIGIN: ${SITE_ORIGIN:-https://ackerme.github.io}
+    ports: ["127.0.0.1:8200:8200"]
+    volumes: ["atc-data:/data"]
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 96m
+    cpus: 0.25
+
+  asr:
+    build: ./asr
+    network_mode: host            # מגיע לממסר (127.0.0.1:8100) ול-feed (127.0.0.1:8200); לא מאזין לשום פורט
+    environment:
+      RELAY_URL: ${RELAY_URL:?}
+      FEED_URL: http://127.0.0.1:8200/ingest
+      INGEST_TOKEN: ${INGEST_TOKEN:?}
+      MODEL: /models/${MODEL:-medium-int8}   # medium-int8 (מדויק) או small-int8 (קל) – ראו .github/workflows/atc-models.yml
+      COMPUTE_TYPE: int8
+      CPU_THREADS: "2"
+    volumes: ["${MODELS_DIR:-/opt/natbag-atc/models}:/models:ro"]
+    depends_on: [feed]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: ${ASR_MEM:-1g}       # תקרה קשיחה – אם המודל לא נכנס, רק הקונטיינר הזה נעצר
+    memswap_limit: ${ASR_MEM:-1g}
+    cpus: ${ASR_CPUS:-1.5}          # משאיר חצי ליבה לשירותים האחרים על השרת
+
+volumes:
+  atc-data:

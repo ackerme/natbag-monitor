@@ -11,3 +11,4 @@ ops/monitoring/.env
 !*.tfvars.example
 crash.log
 ops/monitoring/alertmanager/alertmanager.yml
+__pycache__/
