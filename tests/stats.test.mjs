@@ -95,7 +95,7 @@ test('summarizeStats: קו הטלפון – היום ושבוע, קבוצות Dy
   const ivr = fromDynamo({ pk: { S: 'ivr#2026-10-01' }, calls: { SS: ['a', 'b', 'c'] }, callers: { SS: ['p1', 'p2'] },
                           requests: { N: '11' }, ext_arr: { SS: ['a', 'b'] }, ext_flight: { SS: ['c'] } });
   const s = summarizeStats({ statsByDate: {}, healthByDate: {}, ivrByDate: { '2026-10-01': ivr }, now: NOW });
-  assert.deepEqual(s.phone.today, { calls: 3, callers: 2, requests: 11, byExt: { arr: 2, dep: 0, all: 0, flight: 1, menu: 0 } });
+  assert.deepEqual(s.phone.today, { calls: 3, callers: 2, requests: 11, byExt: { arr: 2, dep: 0, all: 0, flight: 1, menu: 0, live: 0 } });
   assert.equal(s.phone.week.length, 7);
   assert.equal(s.phone.week[6].calls, 3);
   // בלי נתונים – אפסים ולא שגיאה
