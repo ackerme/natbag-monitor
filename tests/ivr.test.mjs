@@ -345,3 +345,10 @@ test('נחיתות בלי לוח הטיסות: ההקראה ממשיכה, רק �
   const t = texts(await F.handleIvr({ mode: 'arrivals' }, { ...pdeps, getBoard: async () => { throw new Error('down'); } }));
   assert.match(t[1], /^מספר 1 אל על טיסה 27 בואינג 787 במרחק/);
 });
+
+test("שלוחה 5 (mode=tower) מעבירה לשידור החי ונספרת כ-live", async () => {
+  const { handleIvr } = await import("../natbag-aws/src/proxy/flights.mjs");
+  const { ivrUsage } = await import("../natbag-aws/src/proxy/stats.mjs");
+  assert.equal(await handleIvr({ mode: "tower", ApiCallId: "c1" }, {}), "go_to_folder=/5/1");
+  assert.equal(ivrUsage({ mode: "tower", ApiCallId: "c1", ApiPhone: "050" }).ext, "live");
+});

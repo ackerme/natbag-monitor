@@ -452,6 +452,8 @@ async function handleIvrCore(params, deps) {
   if (params.ApiHangup === 'yes') return '';
   // ניתוב: mode מגיע מ-api_add בהגדרות השלוחה (אם רוצים שלוחה ישירה), אחרת מהתפריט הראשי
   const menu = lastVal(params.menu);
+  // שלוחה 5 (api_add_0=mode=tower): רק נרשמת בסטטיסטיקה ומעבירה לשידור החי בשלוחה 5/1
+  if (params.mode === 'tower') return 'go_to_folder=/5/1';
   // שלוחה ראשית בימות המשיח (api_add_1=mode=root): מקריאים תפריט ושולחים לשלוחה 1 או 2 של ימות המשיח
   if (params.mode === 'root') {
     if (['1', '2', '3', '4'].includes(menu)) return `go_to_folder=/${menu}`;

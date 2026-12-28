@@ -30,8 +30,8 @@ export function fromDynamo(item) {
 
 // ───────── קו הטלפון (ימות המשיח) ─────────
 // כל שלוחה בימות המשיח שולחת mode משלה (api_add_1=mode=...)
-export const IVR_EXT = { arrivals: "arr", departures: "dep", planes: "all", flights: "flight", root: "menu" };
-export const IVR_EXT_NAMES = { arr: "נחיתות", dep: "המראות", all: "כל המטוסים באוויר", flight: "בירור טיסה", menu: "תפריט ראשי" };
+export const IVR_EXT = { arrivals: "arr", departures: "dep", planes: "all", flights: "flight", root: "menu", tower: "live" };
+export const IVR_EXT_NAMES = { arr: "נחיתות", dep: "המראות", all: "כל המטוסים באוויר", flight: "בירור טיסה", menu: "תפריט ראשי", live: "קשר מגדל חי" };
 
 /**
  * מה לרשום על פנייה אחת מימות המשיח, או null אם אין מה לרשום.
