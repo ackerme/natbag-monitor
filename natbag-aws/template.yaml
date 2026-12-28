@@ -161,7 +161,7 @@ Resources:
       UserPoolName: natbag-users
       UsernameAttributes: [email]
       AutoVerifiedAttributes: [email]
-      DeletionProtection: ACTIVE            # מחיקת המאגר בטעות (למשל בשינוי בתבנית) נחסמת
+      DeletionProtection: INACTIVE          # שלב 1 בהסרת החשבונות: מאפשר ל-CloudFormation למחוק את המאגר בשלב הבא
       Policies:
         PasswordPolicy:
           MinimumLength: 10
