@@ -51,8 +51,15 @@ jobs:
           check "נתוני מטוסים"    "$API/aircraft?lat=32.0055&lon=34.8854&dist=43" '(.ac // .aircraft // []) | type == "array"'
           # בדיקת הזמינות ב-AWS רצה כל 5 דקות – אם לא רצה 20 דקות, משהו נתקע
           check "בדיקת AWS רצה"   "$API/stats"   '.status.lastCheck.t > (now * 1000 - 20 * 60 * 1000)'
-          # ממסר השמע של שלוחה 5 (EC2 + Tailscale Funnel): עונה ומחובר לשידור של LiveATC
-          check "ממסר שלוחה 5"    "$RELAY/healthz" '.ok == true and .upstream == true'
-          # הכתובת שימות המשיח משתמשת בה: CloudFront על 443 → Funnel על 8443 (ops/ec2-deploy/relay-cdn.yaml)
-          check "שלוחה 5 דרך CloudFront" "$RELAY_CDN/healthz" '.ok == true and .upstream == true'
+          # השרת של הממסר ישן בכוונה: כל לילה 00:00–08:00, ומיום שישי 15:00 עד יום ראשון 08:00 (al-hagefen-infra, envs/start/sleep.tf).
+          # עד 08:15 נותנים לו להתעורר. 10# כדי ש-08 לא ייקרא כמספר אוקטלי.
+          dow=$(TZ=Asia/Jerusalem date +%u); hm=$((10#$(TZ=Asia/Jerusalem date +%H%M)))
+          if [ "$hm" -lt 815 ] || [ "$dow" = 6 ] || { [ "$dow" = 5 ] && [ "$hm" -ge 1500 ]; }; then
+            echo "😴 השרת של שלוחה 5 בשעות שינה – לא בודקים אותו"
+          else
+            # ממסר השמע של שלוחה 5 (EC2 + Tailscale Funnel): עונה ומחובר לשידור של LiveATC
+            check "ממסר שלוחה 5"    "$RELAY/healthz" '.ok == true and .upstream == true'
+            # הכתובת שימות המשיח משתמשת בה: CloudFront על 443 → Funnel על 8443 (ops/ec2-deploy/relay-cdn.yaml)
+            check "שלוחה 5 דרך CloudFront" "$RELAY_CDN/healthz" '.ok == true and .upstream == true'
+          fi
           exit $fail
