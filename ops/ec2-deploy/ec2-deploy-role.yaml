@@ -1,0 +1,115 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  פריסה מ-GitHub לשרת EC2 שמריץ את ממסר שלוחה 5 ואת תמלול קשר המגדל (ops/relay, ops/atc).
+  GitHub Actions נכנס עם OIDC (בלי מפתחות), ויכול להריץ על השרת רק פקודה אחת קבועה:
+  "עדכן את natbag לקומיט הזה" (מסמך SSM בשם natbag-deploy). לא פקודות חופשיות, לא שרתים אחרים.
+  מקימים פעם אחת מ-CloudShell של החשבון שבו השרת נמצא (ההוראות ב-ops/ec2-deploy/README.md).
+
+Parameters:
+  InstanceId:
+    Type: String
+    Default: i-067f4b76c6701e0c3
+    Description: השרת שעליו רצים הממסר והתמלול
+  GitHubOwner:
+    Type: String
+    Default: ackerme
+  RepoName:
+    Type: String
+    Default: natbag-monitor
+  GitHubOwnerId:
+    Type: String
+    Default: "198591419"
+  RepoId:
+    Type: String
+    Default: "1392267841"
+  CreateOIDCProvider:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: '"false" אם כבר קיים בחשבון OIDC provider של GitHub (aws iam list-open-id-connect-providers)'
+
+Conditions:
+  MakeProvider: !Equals [!Ref CreateOIDCProvider, "true"]
+
+Resources:
+  GitHubOIDCProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: MakeProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+      ThumbprintList:
+        - 6938fd4d98bab03faadb97b34396831e3780aea1
+        - 1c58a3a8518e8759bf075b76b750d4f2df264fcd
+
+  # הפקודה היחידה ש-GitHub יכול להריץ על השרת. הפרמטרים מוגבלים בתבנית (רכיב מרשימה, SHA של 40 תווים או main),
+  # כך שאי אפשר להעביר דרכם פקודה אחרת.
+  DeployDocument:
+    Type: AWS::SSM::Document
+    Properties:
+      Name: natbag-deploy
+      DocumentType: Command
+      UpdateMethod: NewVersion
+      Content:
+        schemaVersion: "2.2"
+        description: עדכון ממסר שלוחה 5 ותמלול קשר המגדל של natbag לקומיט מסוים מ-GitHub
+        parameters:
+          component:
+            type: String
+            allowedValues: [relay, atc, all]
+            default: all
+          ref:
+            type: String
+            allowedPattern: "^([0-9a-f]{40}|main)$"
+            default: main
+        mainSteps:
+          - action: aws:runShellScript
+            name: deploy
+            inputs:
+              timeoutSeconds: "1800"
+              runCommand:
+                - set -euo pipefail
+                - REF='{{ ref }}'; C='{{ component }}'
+                - base="https://raw.githubusercontent.com/ackerme/natbag-monitor/$REF/ops"
+                - 'if [ "$C" = relay ] || [ "$C" = all ]; then echo "=== relay"; curl -fsSL "$base/relay/ec2-install.sh" | REF="$REF" bash; fi'
+                - 'if [ "$C" = atc ] || [ "$C" = all ]; then echo "=== atc"; curl -fsSL "$base/atc/ec2-install.sh" | REF="$REF" bash; fi'
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: gha-natbag-ec2-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+              # רק ה-workflow של ה-repo הזה, ורק מהסביבה ec2 (אפשר להוסיף לה ב-GitHub אישור ידני)
+              StringLike:
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubOwner}@${GitHubOwnerId}/${RepoName}@${RepoId}:environment:ec2
+                  - !Sub repo:${GitHubOwner}/${RepoName}:environment:ec2
+      Policies:
+        - PolicyName: natbag-ec2-deploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: RunOnlyTheDeployDocumentOnThisServer
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource:
+                  - !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:document/natbag-deploy
+                  - !Sub arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${InstanceId}
+              - Sid: ReadCommandResults
+                Effect: Allow
+                Action: [ssm:GetCommandInvocation, ssm:ListCommandInvocations]
+                Resource: "*"
+
+Outputs:
+  RoleArn:
+    Value: !GetAtt DeployRole.Arn

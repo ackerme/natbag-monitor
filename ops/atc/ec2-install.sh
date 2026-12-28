@@ -8,7 +8,7 @@
 set -euo pipefail
 
 DIR=/opt/natbag-atc
-REF="${REF:-main}"
+REF="${REF:-main}"                  # ענף או SHA של קומיט (הפריסה מ-GitHub שולחת SHA)
 RELAY_ENV=/opt/natbag-relay/.env
 
 command -v docker >/dev/null || { echo "Docker לא מותקן"; exit 1; }
@@ -16,8 +16,8 @@ command -v docker >/dev/null || { echo "Docker לא מותקן"; exit 1; }
 
 echo "== מוריד ($REF)"
 mkdir -p "$DIR" && rm -rf "$DIR/src.new" && mkdir -p "$DIR/src.new"
-curl -fsSL "https://codeload.github.com/ackerme/natbag-monitor/tar.gz/refs/heads/$REF" \
-  | tar -xz -C "$DIR/src.new" --strip-components=3 "natbag-monitor-$REF/ops/atc"
+curl -fsSL "https://codeload.github.com/ackerme/natbag-monitor/tar.gz/$REF" \
+  | tar -xz -C "$DIR/src.new" --strip-components=3 --wildcards "*/ops/atc/*"
 test -f "$DIR/src.new/docker-compose.yml" || { echo "ההורדה נכשלה"; exit 1; }
 rm -rf "$DIR/src" && mv "$DIR/src.new" "$DIR/src"
 

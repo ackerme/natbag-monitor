@@ -14,7 +14,7 @@
 set -euo pipefail
 
 DIR=/opt/natbag-relay
-REF="${REF:-main}"
+REF="${REF:-main}"                  # ענף או SHA של קומיט (הפריסה מ-GitHub שולחת SHA)
 PORT=8100
 
 command -v docker >/dev/null || { echo "Docker לא מותקן על השרת"; exit 1; }
@@ -23,8 +23,8 @@ docker compose version >/dev/null 2>&1 || { echo "חסר docker compose (התו�
 echo "== מוריד את הממסר ($REF)"
 mkdir -p "$DIR"
 rm -rf "$DIR/src.new" && mkdir -p "$DIR/src.new"
-curl -fsSL "https://codeload.github.com/ackerme/natbag-monitor/tar.gz/refs/heads/$REF" \
-  | tar -xz -C "$DIR/src.new" --strip-components=3 "natbag-monitor-$REF/ops/relay"
+curl -fsSL "https://codeload.github.com/ackerme/natbag-monitor/tar.gz/$REF" \
+  | tar -xz -C "$DIR/src.new" --strip-components=3 --wildcards "*/ops/relay/*"
 test -f "$DIR/src.new/relay.mjs" || { echo "ההורדה נכשלה"; exit 1; }
 rm -rf "$DIR/src" && mv "$DIR/src.new" "$DIR/src"
 
