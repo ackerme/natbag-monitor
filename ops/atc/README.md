@@ -12,8 +12,8 @@
 - **asr** (`asr/asr.py`, Python): מושך את הממסר עם ffmpeg, מפצל את הזרם לשידורים לפי עוצמה (סף מסתגל לרעש), ומתמלל כל שידור עם faster-whisper. מגבלה קשיחה: 1GB זיכרון ו-1.5 ליבות. תור של 6 שידורים – כשהוא מלא, הוותיק נזרק.
 - **feed** (`feed/feed.mjs`, Node בלי תלויות): מקבל תמלולים (עם טוקן), מתרגם עם `feed/translate.mjs`, משייך למטוסים ברדאר (מ-natbag-proxy), שומר 200 אחרונים בזיכרון וקובץ JSONL לכל יום (7 ימים), ומגיש `GET /feed?since=<id>` לאתר בלבד (CORS).
 - **המודל:** Whisper שאומן על קשר פיקוח, אחרי המרה ל-int8 ב-`.github/workflows/atc-models.yml` (ה-Release `atc-models-v1`):
-  - `medium-int8` (ברירת המחדל) – jacktol/whisper-medium.en-fine-tuned-for-ATC, רישיון MIT.
-  - `small-int8` – jlvdoorn/whisper-small.en-atco2-asr, רישיון Apache-2.0. קל יותר ופחות מדויק.
+  - `small-int8` (ברירת המחדל) – jlvdoorn/whisper-small.en-atco2-asr, רישיון Apache-2.0. נכנס במגבלת ה-1GB.
+  - `medium-int8` – jacktol/whisper-medium.en-fine-tuned-for-ATC, רישיון MIT. מדויק בהרבה, אבל עם התמלול עצמו עובר את ה-1GB – רק לשרת עם יותר זיכרון.
 
 ## התקנה (על השרת של הממסר, כ-root)
 
@@ -28,9 +28,9 @@ docker logs -f natbag-atc-asr-1      # "המודל נטען" ואז "תומלל"
 curl -s localhost:8200/feed | head -c 600
 ```
 
-**אם המודל הבינוני לא נכנס בזיכרון** (`docker ps` מראה את asr מופעל מחדש, או `OOMKilled` ב-`docker inspect`): עוברים לקטן –
+**מעבר למודל הבינוני** (בשרת עם 4GB לפחות):
 ```bash
-echo MODEL=small-int8 >> /opt/natbag-atc/.env
+echo MODEL=medium-int8 >> /opt/natbag-atc/.env
 curl -fsSL https://raw.githubusercontent.com/ackerme/natbag-monitor/main/ops/atc/ec2-install.sh | bash
 ```
 

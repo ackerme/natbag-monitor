@@ -28,7 +28,7 @@ if [ ! -f "$DIR/.env" ]; then
   ( umask 077; printf 'INGEST_TOKEN=%s\nRELAY_URL=http://127.0.0.1:%s%s\n' "$(openssl rand -hex 24)" "$PORT" "$MOUNT" > "$DIR/.env" )
 fi
 
-MODEL=$(grep '^MODEL=' "$DIR/.env" 2>/dev/null | cut -d= -f2 || true); MODEL=${MODEL:-medium-int8}
+MODEL=$(grep '^MODEL=' "$DIR/.env" 2>/dev/null | cut -d= -f2 || true); MODEL=${MODEL:-small-int8}     # הבינוני (מדויק יותר) לא נכנס ב-1GB בשרת המשותף
 if [ ! -f "$DIR/models/$MODEL/model.bin" ]; then
   echo "== מוריד את המודל $MODEL (פעם אחת)"
   mkdir -p "$DIR/models"
@@ -55,4 +55,5 @@ echo "== asr (30 שורות אחרונות)"; sleep 45; docker logs --tail 30 na
 docker inspect -f 'asr: OOMKilled={{.State.OOMKilled}} ExitCode={{.State.ExitCode}} Restarts={{.RestartCount}} Status={{.State.Status}}' natbag-atc-asr-1 || true
 docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}' | grep -E 'natbag|hagefen' || true
 free -m | head -2
+dmesg -T 2>/dev/null | grep -iE 'memory cgroup out of memory|oom-kill' | tail -3 || true
 echo "המודל נטען ברקע. מעקב: docker logs -f natbag-atc-asr-1   (מחכים ל\"המודל נטען\" ואז ל\"תומלל\")"
