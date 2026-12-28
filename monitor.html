@@ -173,8 +173,14 @@ header h1 a{text-decoration:none;color:inherit}
 #ab button{margin-top:12px;padding:5px 16px;background:none;border:1px solid var(--ink);border-radius:2px;cursor:pointer}
 
 /* ---- טלפון ---- */
-.cfg{display:contents}
-#btnCfg,#mtabs{display:none}
+/* הגדרות: מוסתרות מאחורי כפתור "הגדרות" (בכל המסכים) */
+.cfg{display:none;align-items:center;gap:10px;flex-wrap:wrap}
+body.cfg-open .cfg{display:flex}
+#mtabs{display:none}
+#btnCfg.on{border-color:var(--amber);color:var(--amber)}
+/* שורת המקורות: רק כשההגדרות פתוחות, או כשיש תקלה */
+#diag{display:none}
+body.cfg-open #diag,#diag:has(.bad){display:block}
 @media (max-width:760px){
   body{height:100dvh}
   header{padding:8px 12px;gap:6px 12px}
@@ -241,10 +247,10 @@ body.atc-on #atcCredit{display:flex}
       <label for="dt">סטייה מותרת, מעלות</label><input type="number" id="dt" value="18" min="5" max="60">
       <label for="srcSel">מקור</label>
       <select id="srcSel"><option value="auto">אוטומטי</option><option value="opensky">OpenSky בלבד</option></select>
+      <button id="btnD" type="button">הדגמה</button>
     </span>
     <button id="btnT">הפעל</button>
-    <button id="btnD">הדגמה</button>
-    <button id="btnCfg" title="הגדרות">הגדרות</button>
+    <button id="btnCfg" type="button" title="רדיוס, סטייה, מקור נתונים והדגמה" aria-expanded="false">⚙ הגדרות</button>
   </div>
   <button id="atc" type="button" aria-pressed="false" title="קולות הקשר של נתב&quot;ג בשידור חי (מגדל, קרקע וגישה) · באדיבות LiveATC.net">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 13v8M9 21h6"/><circle cx="12" cy="10" r="2.2"/><path d="M7.8 5.8a6 6 0 0 0 0 8.4M16.2 5.8a6 6 0 0 1 0 8.4M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14"/></svg>
@@ -1235,7 +1241,7 @@ document.querySelectorAll('#mtabs button').forEach(b=>b.addEventListener('click'
   if(t==='cp') resizeGlobe();
   if(t==='rp' && map) setTimeout(()=>{ map.invalidateSize(); if(!mapShown){ map.setView([TLV_LAT,TLV_LON],10); mapShown=true; } },30);
 }));
-document.getElementById('btnCfg').addEventListener('click',()=>{ document.body.classList.toggle('cfg-open'); setTimeout(resizeGlobe,30); });
+document.getElementById('btnCfg').addEventListener('click',e=>{ const on=document.body.classList.toggle('cfg-open'); e.currentTarget.classList.toggle('on',on); e.currentTarget.setAttribute('aria-expanded',on); setTimeout(resizeGlobe,30); });
 
 // ===================== ATC RADIO (LiveATC, באישורם) =====================
 // מנגן את שידור LiveATC של נתב"ג ישירות בדפדפן. כמה שרתים לגיבוי: אם אחד לא עונה – עוברים לבא.
