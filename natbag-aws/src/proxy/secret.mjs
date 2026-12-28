@@ -5,7 +5,7 @@
 //      (בלי IVR_TOKEN_PARAM – למשל בבדיקות – רק משתנה הסביבה)
 //   2. אם הפרמטר לא קיים (ParameterNotFound) – משתנה הסביבה IVR_TOKEN (תקופת מעבר)
 //   3. אם הקריאה מ-SSM נכשלה מסיבה אחרת (הרשאות, רשת) – נכשלים "סגור": מחזירים null, והקוד דוחה את הבקשה
-// הקובץ זהה ב-src/proxy וב-src/atc (לכל Lambda תיקייה משלה).
+// סיסמת הקו (IVR) מ-SSM Parameter Store.
 
 const TTL_MS = 5 * 60_000;
 let cache = { t: 0, v: undefined };

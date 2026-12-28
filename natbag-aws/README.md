@@ -111,11 +111,7 @@ aws lambda delete-function-concurrency --function-name natbag-proxy
    aws ssm put-parameter --name /natbag/ivr/token --type SecureString --value "$T" --overwrite --region us-east-1
    ```
    שני ה-Lambda קוראים את הסיסמה מ-SSM. אחרי החלפה, הסיסמה החדשה נכנסת לתוקף תוך 5 דקות, בלי פריסה. אם הפרמטר לא קיים, הם משתמשים ב-`IvrToken` מהפריסה (GitHub Secret `IVR_TOKEN`). זה נועד לתקופת מעבר בלבד. אם הקריאה מ-SSM נכשלת מסיבה אחרת, למשל הרשאות, הקו נסגר ולא נפתח בלי סיסמה.
-   הכתובת של שלוחה 5 (קולות הקשר) נגזרת מהסיסמה:
-   ```bash
-   K=$(python3 -c 'import hashlib,sys;print(hashlib.sha256(("atc:"+sys.argv[1]).encode()).hexdigest()[:24])' "$T")
-   echo "$(aws cloudformation describe-stacks --stack-name natbag --query "Stacks[0].Outputs[?OutputKey=='AtcStreamUrl'].OutputValue" --output text)$K.mp3"
-   ```
+   **שלוחה 5 (קשר מגדל חי)** רצה על ממסר נפרד (EC2 + Tailscale Funnel) – ההתקנה והכתובת לימות המשיח ב-[`ops/relay/README.md`](../ops/relay/README.md).
 3. **ימות המשיח:** פותחים מערכת ב[ימות המשיח](https://www.yemot.co.il). בשלוחה הרצויה, בקובץ `ext.ini`, מגדירים:
    ```
    type=api
