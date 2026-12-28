@@ -24,11 +24,11 @@ rm -rf "$DIR/src" && mv "$DIR/src.new" "$DIR/src"
 if [ ! -f "$DIR/.env" ]; then
   echo "== יוצר הגדרות (פעם אחת)"
   MOUNT=$(grep '^MOUNT=' "$RELAY_ENV" | cut -d= -f2)
-  PORT=$(grep '^RELAY_PORT=' "$RELAY_ENV" | cut -d= -f2); PORT=${PORT:-8100}
+  PORT=$(grep '^RELAY_PORT=' "$RELAY_ENV" | cut -d= -f2 || true); PORT=${PORT:-8100}
   ( umask 077; printf 'INGEST_TOKEN=%s\nRELAY_URL=http://127.0.0.1:%s%s\n' "$(openssl rand -hex 24)" "$PORT" "$MOUNT" > "$DIR/.env" )
 fi
 
-MODEL=$(grep '^MODEL=' "$DIR/.env" 2>/dev/null | cut -d= -f2); MODEL=${MODEL:-medium-int8}
+MODEL=$(grep '^MODEL=' "$DIR/.env" 2>/dev/null | cut -d= -f2 || true); MODEL=${MODEL:-medium-int8}
 if [ ! -f "$DIR/models/$MODEL/model.bin" ]; then
   echo "== מוריד את המודל $MODEL (פעם אחת)"
   mkdir -p "$DIR/models"
