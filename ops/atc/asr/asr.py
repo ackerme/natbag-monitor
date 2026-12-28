@@ -21,6 +21,7 @@ PRE_ROLL = 10                    # 300ms לפני תחילת הדיבור
 HANG = 24                        # 720ms שקט = סוף השידור
 MIN_FRAMES = 20                  # שידור קצר מ-0.6 שנייה – רעש
 MAX_FRAMES = 1000                # 30 שניות לכל היותר
+ALIVE = "/tmp/asr-alive"         # מתעדכן כל 5 שניות כשמגיע שמע (HEALTHCHECK)
 
 PROMPT = ("Ben Gurion Tower, Ben Gurion Ground, Tel Aviv Approach. El Al, Israir, Arkia, Sundor, Wizz Air, Ryanair, "
           "Lufthansa, Speedbird, Aegean, Turkish. Runway three zero, one two, two six, zero eight, two one. "
@@ -79,7 +80,11 @@ def reader(url, segmenter, stop):
         log("מתחבר לממסר")
         p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
         try:
+            beat = 0.0
             while not stop.is_set():
+                if time.time() - beat > 5:              # דופק לבדיקת הבריאות של Docker: מקבלים שמע
+                    beat = time.time()
+                    open(ALIVE, "w").close()
                 buf = p.stdout.read(FRAME * 2)
                 if len(buf) < FRAME * 2:
                     break

@@ -7,4 +7,6 @@ WORKDIR /app
 COPY asr.py /app/asr.py
 USER asr
 ENV PYTHONUNBUFFERED=1 HF_HOME=/tmp/hf
+# תקין = הגיע שמע מהממסר בדקה האחרונה (start-period: טעינת המודל בפעם הראשונה)
+HEALTHCHECK --interval=60s --timeout=5s --start-period=600s CMD python -c "import os,sys,time; sys.exit(0 if time.time()-os.path.getmtime('/tmp/asr-alive')<120 else 1)"
 CMD ["python", "/app/asr.py"]
