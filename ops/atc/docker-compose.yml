@@ -27,7 +27,7 @@ services:
       RELAY_URL: ${RELAY_URL:?}
       FEED_URL: http://127.0.0.1:8200/ingest
       INGEST_TOKEN: ${INGEST_TOKEN:?}
-      MODEL: /models/${MODEL:-medium-int8}   # medium-int8 (מדויק) או small-int8 (קל) – ראו .github/workflows/atc-models.yml
+      MODEL: /models/${MODEL:-small-int8}   # small-int8 (ברירת מחדל, נכנס ב-1GB) או medium-int8 (מדויק יותר, צריך יותר זיכרון)
       COMPUTE_TYPE: int8
       CPU_THREADS: "2"
     volumes: ["${MODELS_DIR:-/opt/natbag-atc/models}:/models:ro"]

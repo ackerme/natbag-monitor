@@ -131,7 +131,7 @@ def main():
     relay = os.environ["RELAY_URL"]
     feed_url = os.environ.get("FEED_URL", "http://127.0.0.1:8200/ingest")
     token = os.environ["INGEST_TOKEN"]
-    model_name = os.environ.get("MODEL", "/models/medium-int8")      # תיקייה מקומית (הורדה מה-Release)
+    model_name = os.environ.get("MODEL", "/models/small-int8")      # תיקייה מקומית (הורדה מה-Release)
     from faster_whisper import WhisperModel
     log("טוען מודל", model=model_name)
     model = WhisperModel(model_name, device="cpu", compute_type=os.environ.get("COMPUTE_TYPE", "int8"),
