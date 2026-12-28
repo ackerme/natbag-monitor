@@ -70,13 +70,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": $count(ac[alt_baro != \"ground\"])}",
+          "root_selector": "{n: ([.ac[] | select(.alt_baro != \"ground\")] | length)}",
           "columns": []
         }
       ],
@@ -129,13 +129,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": $count(ac[$type(alt_baro)=\"number\" and alt_baro < 10000])}",
+          "root_selector": "{n: ([.ac[] | select((.alt_baro|type)==\"number\" and .alt_baro < 10000)] | length)}",
           "columns": []
         }
       ],
@@ -188,13 +188,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": $count(ac[$type(alt_baro)=\"number\" and alt_baro < 15000 and baro_rate < -300])}",
+          "root_selector": "{n: ([.ac[] | select((.alt_baro|type)==\"number\" and .alt_baro < 15000 and (.baro_rate // 0) < -300)] | length)}",
           "columns": []
         }
       ],
@@ -247,13 +247,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": $count(ac[$type(alt_baro)=\"number\" and alt_baro < 15000 and baro_rate > 300])}",
+          "root_selector": "{n: ([.ac[] | select((.alt_baro|type)==\"number\" and .alt_baro < 15000 and (.baro_rate // 0) > 300)] | length)}",
           "columns": []
         }
       ],
@@ -306,13 +306,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": $count(ac[alt_baro = \"ground\"])}",
+          "root_selector": "{n: ([.ac[] | select(.alt_baro == \"ground\")] | length)}",
           "columns": []
         }
       ],
@@ -365,13 +365,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": $count(ac[squawk in [\"7500\",\"7600\",\"7700\"] or (emergency and emergency != \"none\")])}",
+          "root_selector": "{n: ([.ac[] | select((.squawk // \"\") as $s | ($s == \"7500\" or $s == \"7600\" or $s == \"7700\") or ((.emergency // \"none\") != \"none\"))] | length)}",
           "columns": []
         }
       ],
@@ -436,13 +436,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "[ac[$exists(lat)].{\"אות קריאה\": $trim(flight), \"סוג\": t, \"רישום\": r, \"גובה (מ')\": $type(alt_baro)=\"number\" ? $round(alt_baro*0.3048) : \"קרקע\", \"מהירות (קמ\\\"ש)\": gs ? $round(gs*1.852) : null, \"קצב (מ'/ש')\": baro_rate ? $round(baro_rate*0.00508, 1) : null, \"כיוון\": track ? $round(track) : null, \"squawk\": squawk}]",
+          "root_selector": "[.ac[] | select(.lat != null) | {\"אות קריאה\": ((.flight // \"\") | gsub(\" \"; \"\")), \"סוג\": (.t // \"\"), \"רישום\": (.r // \"\"), \"גובה (מ')\": (if (.alt_baro|type)==\"number\" then (.alt_baro * 0.3048 | round) else 0 end), \"מהירות (קמ\\\"ש)\": ((.gs // 0) * 1.852 | round), \"קצב (מ'/ש')\": (((.baro_rate // 0) * 0.0508 | round) / 10), \"כיוון\": ((.track // 0) | round), \"squawk\": (.squawk // \"\")}]",
           "columns": []
         }
       ],
@@ -585,13 +585,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": today.landings}",
+          "root_selector": "{n: .today.landings}",
           "columns": []
         }
       ],
@@ -644,13 +644,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": today.departures}",
+          "root_selector": "{n: .today.departures}",
           "columns": []
         }
       ],
@@ -703,13 +703,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": today.busiestHour != null ? $string(today.busiestHour) & \":00\" : \"–\"}",
+          "root_selector": "{n: (if .today.busiestHour != null then \"\\(.today.busiestHour):00\" else \"–\" end)}",
           "columns": []
         }
       ],
@@ -762,13 +762,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": today.maxAirborne}",
+          "root_selector": "{n: .today.maxAirborne}",
           "columns": []
         }
       ],
@@ -821,13 +821,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": today.anomalyMinutes.unusual + today.anomalyMinutes.major}",
+          "root_selector": "{n: ((.today.anomalyMinutes.unusual // 0) + (.today.anomalyMinutes.major // 0))}",
           "columns": []
         }
       ],
@@ -896,13 +896,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": today.alerts}",
+          "root_selector": "{n: .today.alerts}",
           "columns": []
         }
       ],
@@ -967,13 +967,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "[$map([0..23], function($h){ {\"שעה\": $string($h) & \":00\", \"נחיתות\": today.landingsByHour[$h], \"המראות\": today.departuresByHour[$h], \"ממוצע נחיתות\": avgLandingsByHour[$h]} })]",
+          "root_selector": ". as $r | [range(0; 24) as $h | {\"שעה\": \"\\($h):00\", \"נחיתות\": ($r.today.landingsByHour[$h] // 0), \"המראות\": ($r.today.departuresByHour[$h] // 0), \"ממוצע נחיתות\": ($r.avgLandingsByHour[$h] // 0)}]",
           "columns": []
         }
       ],
@@ -1074,13 +1074,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "[today.topAirlines.{\"חברה\": name, \"טיסות\": count}]",
+          "root_selector": "[.today.topAirlines[] | {\"חברה\": .name, \"טיסות\": .count}]",
           "columns": []
         }
       ],
@@ -1151,13 +1151,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "[$map([0..23], function($h){ {\"שעה\": $string($h) & \":00\", \"מטוסים\": today.airborneAvgByHour[$h]} })]",
+          "root_selector": ". as $r | [range(0; 24) as $h | {\"שעה\": \"\\($h):00\", \"מטוסים\": ($r.today.airborneAvgByHour[$h] // 0)}]",
           "columns": []
         }
       ],
@@ -1228,13 +1228,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "[today.events[level != \"normal\"].{\"שעה\": $fromMillis(t, \"[H01]:[m01]\", \"+0200\"), \"רמה\": level = \"major\" ? \"משמעותית\" : \"חריגה\", \"סיבות\": $join(reasons, \" · \")}]",
+          "root_selector": "[.today.events[]? | select(.level != \"normal\") | {\"שעה\": ((.t / 1000 + 7200) | floor | strftime(\"%H:%M\")), \"רמה\": (if .level == \"major\" then \"משמעותית\" else \"חריגה\" end), \"סיבות\": ((.reasons // []) | join(\" · \"))}]",
           "columns": []
         }
       ],
@@ -1338,13 +1338,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": phone.today.calls}",
+          "root_selector": "{n: .phone.today.calls}",
           "columns": []
         }
       ],
@@ -1397,13 +1397,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": phone.today.callers}",
+          "root_selector": "{n: .phone.today.callers}",
           "columns": []
         }
       ],
@@ -1456,13 +1456,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": phone.today.requests}",
+          "root_selector": "{n: .phone.today.requests}",
           "columns": []
         }
       ],
@@ -1515,13 +1515,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": phone.today.calls ? $round(phone.today.requests / phone.today.calls, 1) : 0}",
+          "root_selector": "{n: (if (.phone.today.calls // 0) > 0 then ((.phone.today.requests / .phone.today.calls * 10 | round) / 10) else 0 end)}",
           "columns": []
         }
       ],
@@ -1574,13 +1574,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "[[{\"k\":\"arr\",\"n\":\"1 · נחיתות\"},{\"k\":\"dep\",\"n\":\"2 · המראות\"},{\"k\":\"all\",\"n\":\"3 · כל המטוסים\"},{\"k\":\"flight\",\"n\":\"4 · בירור טיסה\"},{\"k\":\"menu\",\"n\":\"תפריט ראשי\"}].{\"שלוחה\": n, \"שיחות\": $lookup($$.phone.today.byExt, k)}]",
+          "root_selector": "(.phone.today.byExt // {}) as $b | [[\"arr\",\"1 · נחיתות\"],[\"dep\",\"2 · המראות\"],[\"all\",\"3 · כל המטוסים\"],[\"flight\",\"4 · בירור טיסה\"],[\"menu\",\"תפריט ראשי\"]] | map({\"שלוחה\": .[1], \"שיחות\": ($b[.[0]] // 0)})",
           "columns": []
         }
       ],
@@ -1651,13 +1651,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "[phone.week.{\"יום\": $substring(date, 5), \"שיחות\": calls}]",
+          "root_selector": "[.phone.week[] | {\"יום\": .date[5:], \"שיחות\": .calls}]",
           "columns": []
         }
       ],
@@ -1745,13 +1745,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "[week.{\"יום\": $substring(date, 5), \"נחיתות\": landings, \"המראות\": departures}]",
+          "root_selector": "[.week[] | {\"יום\": .date[5:], \"נחיתות\": .landings, \"המראות\": .departures}]",
           "columns": []
         }
       ],
@@ -1837,13 +1837,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "[week.{\"יום\": $substring(date, 5), \"דקות בחריגה\": anomalyMinutes, \"התרעות\": alerts}]",
+          "root_selector": "[.week[] | {\"יום\": .date[5:], \"דקות בחריגה\": .anomalyMinutes, \"התרעות\": .alerts}]",
           "columns": []
         }
       ],
@@ -1946,13 +1946,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": status.state}",
+          "root_selector": "{n: .status.state}",
           "columns": []
         }
       ],
@@ -2036,13 +2036,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": status.uptimeToday}",
+          "root_selector": "{n: .status.uptimeToday}",
           "columns": []
         }
       ],
@@ -2111,13 +2111,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": status.uptime30}",
+          "root_selector": "{n: .status.uptime30}",
           "columns": []
         }
       ],
@@ -2186,13 +2186,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": status.avgLatencyToday}",
+          "root_selector": "{n: .status.avgLatencyToday}",
           "columns": []
         }
       ],
@@ -2261,13 +2261,13 @@
           "type": "json",
           "source": "url",
           "format": "table",
-          "parser": "backend",
+          "parser": "jq-backend",
           "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
           "url_options": {
             "method": "GET",
             "data": ""
           },
-          "root_selector": "[status.days.{\"יום\": $substring(date, 5), \"זמינות %\": uptime}]",
+          "root_selector": "[.status.days[] | {\"יום\": .date[5:], \"זמינות %\": .uptime}]",
           "columns": []
         }
       ],
