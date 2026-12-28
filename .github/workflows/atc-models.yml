@@ -41,14 +41,14 @@ jobs:
         with:
           python-version: "3.12"
       - name: התקנה
-        run: pip install --quiet ctranslate2==4.5.0 transformers==4.46.3 torch==2.5.1 --extra-index-url https://download.pytorch.org/whl/cpu
+        run: pip install --quiet ctranslate2==4.6.0 transformers==4.46.3 torch==2.5.1 --extra-index-url https://download.pytorch.org/whl/cpu
       - name: המרה
         run: |
           ct2-transformers-converter --model "$REPO" --output_dir "$NAME" --quantization int8 --copy_files preprocessor_config.json
           # faster-whisper צריך tokenizer.json (למודל הבינוני אין – יוצרים אותו מקבצי ה-tokenizer)
           python -c "import sys; from transformers import WhisperTokenizerFast as T; T.from_pretrained(sys.argv[1]).save_pretrained('tok')" "$REPO"
           cp tok/tokenizer.json "$NAME/"
-          printf 'source: https://huggingface.co/%s\nconverted: ctranslate2 4.5.0, int8\n' "$REPO" > "$NAME/SOURCE.txt"
+          printf 'source: https://huggingface.co/%s\nconverted: ctranslate2 4.6.0, int8\n' "$REPO" > "$NAME/SOURCE.txt"
           tar -czf "$NAME.tar.gz" "$NAME"
           ls -lh "$NAME" "$NAME.tar.gz"
       - name: העלאה ל-Release
