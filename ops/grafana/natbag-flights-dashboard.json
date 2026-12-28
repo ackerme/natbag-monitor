@@ -16,32 +16,47 @@
       "version": "2.0.0"
     }
   ],
-  "title": "מוניטור נתב\"ג – טיסות",
+  "title": "מוניטור נתב\"ג",
   "uid": "natbag-flights",
   "tags": [
     "natbag",
-    "flights"
+    "flights",
+    "ivr"
   ],
   "timezone": "Asia/Jerusalem",
   "refresh": "1m",
   "time": {
-    "from": "now-6h",
+    "from": "now-24h",
     "to": "now"
   },
   "schemaVersion": 39,
   "editable": true,
+  "graphTooltip": 1,
   "panels": [
     {
-      "id": 1,
-      "title": "מטוסים באוויר עכשיו (100 ק\"מ)",
-      "type": "stat",
-      "datasource": {
-        "type": "yesoreyeram-infinity-datasource",
-        "uid": "${DS_INFINITY}"
-      },
+      "type": "row",
+      "title": "✈ עכשיו בשמי נתב\"ג",
+      "collapsed": false,
       "gridPos": {
         "x": 0,
         "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 1,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "באוויר (100 ק\"מ)",
+      "description": "כל כלי הטיס עם מיקום, לא על הקרקע",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
         "w": 4,
         "h": 4
       },
@@ -75,7 +90,8 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
+        "textMode": "value",
+        "justifyMode": "center"
       },
       "fieldConfig": {
         "defaults": {
@@ -86,19 +102,476 @@
           }
         },
         "overrides": []
-      }
-    },
-    {
+      },
       "id": 2,
-      "title": "נחיתות היום",
-      "type": "stat",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
-      },
+      }
+    },
+    {
+      "type": "stat",
+      "title": "נמוך מ-3,000 מ' (גישה/המראה)",
+      "description": "מטוסים מתחת ל-10,000 רגל – בעיקר נוחתים וממריאים",
       "gridPos": {
         "x": 4,
-        "y": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": $count(ac[$type(alt_baro)=\"number\" and alt_baro < 10000])}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e8b23a"
+          }
+        },
+        "overrides": []
+      },
+      "id": 3,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "יורדים עכשיו",
+      "description": "",
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": $count(ac[$type(alt_baro)=\"number\" and alt_baro < 15000 and baro_rate < -300])}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e8b23a"
+          }
+        },
+        "overrides": []
+      },
+      "id": 4,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "מטפסים עכשיו",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": $count(ac[$type(alt_baro)=\"number\" and alt_baro < 15000 and baro_rate > 300])}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#9fcbdc"
+          }
+        },
+        "overrides": []
+      },
+      "id": 5,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "על הקרקע בנתב\"ג",
+      "description": "",
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": $count(ac[alt_baro = \"ground\"])}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5d6f78"
+          }
+        },
+        "overrides": []
+      },
+      "id": 6,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "קוד חירום",
+      "description": "7700 חירום · 7600 תקלת קשר · 7500 התערבות בלתי חוקית",
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": $count(ac[squawk in [\"7500\",\"7600\",\"7700\"] or (emergency and emergency != \"none\")])}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#7cc59a",
+                "value": null
+              },
+              {
+                "color": "#e0533d",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 7,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "המטוסים עכשיו",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "[ac[$exists(lat)].{\"אות קריאה\": $trim(flight), \"סוג\": t, \"רישום\": r, \"גובה (מ')\": $type(alt_baro)=\"number\" ? $round(alt_baro*0.3048) : \"קרקע\", \"מהירות (קמ\\\"ש)\": gs ? $round(gs*1.852) : null, \"קצב (מ'/ש')\": baro_rate ? $round(baro_rate*0.00508, 1) : null, \"כיוון\": track ? $round(track) : null, \"squawk\": squawk}]",
+          "columns": []
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "גובה (מ')",
+            "desc": false
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "squawk"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "7700": {
+                        "color": "#e0533d",
+                        "text": "7700 חירום"
+                      },
+                      "7600": {
+                        "color": "orange",
+                        "text": "7600 קשר"
+                      },
+                      "7500": {
+                        "color": "#e0533d",
+                        "text": "7500"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "קצב (מ'/ש')"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#e8b23a",
+                      "value": null
+                    },
+                    {
+                      "color": "#e4e9eb",
+                      "value": -1
+                    },
+                    {
+                      "color": "#9fcbdc",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 8,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "📅 היום",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 9,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "נחיתות",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
         "w": 4,
         "h": 4
       },
@@ -132,7 +605,8 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
+        "textMode": "value",
+        "justifyMode": "center"
       },
       "fieldConfig": {
         "defaults": {
@@ -143,19 +617,20 @@
           }
         },
         "overrides": []
-      }
-    },
-    {
-      "id": 3,
-      "title": "המראות היום",
-      "type": "stat",
+      },
+      "id": 10,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
-      },
+      }
+    },
+    {
+      "type": "stat",
+      "title": "המראות",
+      "description": "",
       "gridPos": {
-        "x": 8,
-        "y": 0,
+        "x": 4,
+        "y": 16,
         "w": 4,
         "h": 4
       },
@@ -189,7 +664,8 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
+        "textMode": "value",
+        "justifyMode": "center"
       },
       "fieldConfig": {
         "defaults": {
@@ -200,19 +676,138 @@
           }
         },
         "overrides": []
-      }
-    },
-    {
-      "id": 4,
-      "title": "דקות בחריגה היום",
-      "type": "stat",
+      },
+      "id": 11,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "השעה העמוסה",
+      "description": "",
+      "gridPos": {
+        "x": 8,
+        "y": 16,
+        "w": 4,
+        "h": 4
       },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": today.busiestHour != null ? $string(today.busiestHour) & \":00\" : \"–\"}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e4e9eb"
+          }
+        },
+        "overrides": []
+      },
+      "id": 12,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "שיא מטוסים באוויר",
+      "description": "",
       "gridPos": {
         "x": 12,
-        "y": 0,
+        "y": 16,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": today.maxAirborne}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e4e9eb"
+          }
+        },
+        "overrides": []
+      },
+      "id": 13,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "דקות בחריגה",
+      "description": "",
+      "gridPos": {
+        "x": 16,
+        "y": 16,
         "w": 4,
         "h": 4
       },
@@ -246,87 +841,48 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
+        "textMode": "value",
+        "justifyMode": "center"
       },
       "fieldConfig": {
         "defaults": {
           "unit": "none",
           "color": {
-            "mode": "fixed",
-            "fixedColor": "#e0533d"
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#7cc59a",
+                "value": null
+              },
+              {
+                "color": "#e8b23a",
+                "value": 1
+              },
+              {
+                "color": "#e0533d",
+                "value": 30
+              }
+            ]
           }
         },
         "overrides": []
-      }
-    },
-    {
-      "id": 5,
-      "title": "זמינות המערכת היום",
-      "type": "stat",
+      },
+      "id": 14,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
-      },
-      "gridPos": {
-        "x": 16,
-        "y": 0,
-        "w": 4,
-        "h": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "${DS_INFINITY}"
-          },
-          "type": "json",
-          "source": "url",
-          "format": "table",
-          "parser": "backend",
-          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
-          "url_options": {
-            "method": "GET",
-            "data": ""
-          },
-          "root_selector": "{\"n\": status.uptimeToday}",
-          "columns": []
-        }
-      ],
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "#7cc59a"
-          }
-        },
-        "overrides": []
       }
     },
     {
-      "id": 6,
-      "title": "שיחות לקו היום",
       "type": "stat",
-      "datasource": {
-        "type": "yesoreyeram-infinity-datasource",
-        "uid": "${DS_INFINITY}"
-      },
+      "title": "התרעות על מטוסים",
+      "description": "",
       "gridPos": {
         "x": 20,
-        "y": 0,
+        "y": 16,
         "w": 4,
         "h": 4
       },
@@ -346,7 +902,7 @@
             "method": "GET",
             "data": ""
           },
-          "root_selector": "{\"n\": phone.today.calls}",
+          "root_selector": "{\"n\": today.alerts}",
           "columns": []
         }
       ],
@@ -360,30 +916,44 @@
         },
         "colorMode": "value",
         "graphMode": "none",
-        "textMode": "value"
+        "textMode": "value",
+        "justifyMode": "center"
       },
       "fieldConfig": {
         "defaults": {
           "unit": "none",
           "color": {
-            "mode": "fixed",
-            "fixedColor": "text"
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#7cc59a",
+                "value": null
+              },
+              {
+                "color": "#e0533d",
+                "value": 1
+              }
+            ]
           }
         },
         "overrides": []
-      }
-    },
-    {
-      "id": 7,
-      "title": "נחיתות והמראות לפי שעה (היום, וממוצע נחיתות בשבוע)",
-      "type": "barchart",
+      },
+      "id": 15,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
-      },
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "נחיתות והמראות לפי שעה – מול ממוצע הנחיתות בשבוע",
+      "description": "",
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 20,
         "w": 16,
         "h": 9
       },
@@ -403,25 +973,33 @@
             "method": "GET",
             "data": ""
           },
-          "root_selector": "$map([0..23], function($h){ {\"שעה\": $string($h) & \":00\", \"נחיתות\": today.landingsByHour[$h], \"המראות\": today.departuresByHour[$h], \"ממוצע נחיתות\": avgLandingsByHour[$h]} })",
+          "root_selector": "[$map([0..23], function($h){ {\"שעה\": $string($h) & \":00\", \"נחיתות\": today.landingsByHour[$h], \"המראות\": today.departuresByHour[$h], \"ממוצע נחיתות\": avgLandingsByHour[$h]} })]",
           "columns": []
         }
       ],
       "options": {
         "xField": "שעה",
         "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "never",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
         "legend": {
           "showLegend": true,
           "placement": "bottom",
           "displayMode": "list"
         },
-        "stacking": "none",
-        "showValue": "never",
-        "barWidth": 0.8,
-        "groupWidth": 0.7
+        "tooltip": {
+          "mode": "multi"
+        }
       },
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e8b23a"
+          }
+        },
         "overrides": [
           {
             "matcher": {
@@ -469,21 +1047,693 @@
             ]
           }
         ]
-      }
-    },
-    {
-      "id": 8,
-      "title": "7 הימים האחרונים",
-      "type": "barchart",
+      },
+      "id": 16,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
-      },
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "החברות הכי פעילות",
+      "description": "",
       "gridPos": {
         "x": 16,
-        "y": 4,
+        "y": 20,
         "w": 8,
         "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "[today.topAirlines.{\"חברה\": name, \"טיסות\": count}]",
+          "columns": []
+        }
+      ],
+      "options": {
+        "xField": "חברה",
+        "orientation": "horizontal",
+        "stacking": "none",
+        "showValue": "auto",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e8b23a"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "טיסות"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e8b23a"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 17,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "מטוסים באוויר בממוצע לפי שעה",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "[$map([0..23], function($h){ {\"שעה\": $string($h) & \":00\", \"מטוסים\": today.airborneAvgByHour[$h]} })]",
+          "columns": []
+        }
+      ],
+      "options": {
+        "xField": "שעה",
+        "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "never",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e4e9eb"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "מטוסים"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e4e9eb"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 18,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "table",
+      "title": "חריגות היום (מדד החריגה)",
+      "description": "אם אין שורות – לא היו חריגות היום",
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "[today.events[level != \"normal\"].{\"שעה\": $fromMillis(t, \"[H01]:[m01]\", \"+0200\"), \"רמה\": level = \"major\" ? \"משמעותית\" : \"חריגה\", \"סיבות\": $join(reasons, \" · \")}]",
+          "columns": []
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": []
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "רמה"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "משמעותית": {
+                        "color": "#e0533d"
+                      },
+                      "חריגה": {
+                        "color": "#e8b23a"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "סיבות"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 520
+              }
+            ]
+          }
+        ]
+      },
+      "id": 19,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "☎ הקו הטלפוני 077-2292885",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 20,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "שיחות היום",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": phone.today.calls}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e4e9eb"
+          }
+        },
+        "overrides": []
+      },
+      "id": 21,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "מתקשרים שונים היום",
+      "description": "נספר לפי טביעה שמשתנה כל יום – מספרי הטלפון לא נשמרים",
+      "gridPos": {
+        "x": 6,
+        "y": 38,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": phone.today.callers}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e4e9eb"
+          }
+        },
+        "overrides": []
+      },
+      "id": 22,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "בקשות היום",
+      "description": "כל מעבר בין שלוחות נספר כבקשה",
+      "gridPos": {
+        "x": 12,
+        "y": 38,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": phone.today.requests}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e4e9eb"
+          }
+        },
+        "overrides": []
+      },
+      "id": 23,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "ממוצע בקשות לשיחה",
+      "description": "",
+      "gridPos": {
+        "x": 18,
+        "y": 38,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": phone.today.calls ? $round(phone.today.requests / phone.today.calls, 1) : 0}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e4e9eb"
+          }
+        },
+        "overrides": []
+      },
+      "id": 24,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "לאן מתקשרים היום – לפי שלוחה",
+      "description": "שלוחה 5 (קשר מגדל חי) מנוגנת ישירות בימות המשיח, ולכן לא נספרת כאן – הפירוט שלה בדוח השיחות של ימות המשיח",
+      "gridPos": {
+        "x": 0,
+        "y": 42,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "[[{\"k\":\"arr\",\"n\":\"1 · נחיתות\"},{\"k\":\"dep\",\"n\":\"2 · המראות\"},{\"k\":\"all\",\"n\":\"3 · כל המטוסים\"},{\"k\":\"flight\",\"n\":\"4 · בירור טיסה\"},{\"k\":\"menu\",\"n\":\"תפריט ראשי\"}].{\"שלוחה\": n, \"שיחות\": $lookup($$.phone.today.byExt, k)}]",
+          "columns": []
+        }
+      ],
+      "options": {
+        "xField": "שלוחה",
+        "orientation": "horizontal",
+        "stacking": "none",
+        "showValue": "auto",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e8b23a"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "שיחות"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e8b23a"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 25,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "שיחות ב-7 הימים האחרונים",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 42,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "[phone.week.{\"יום\": $substring(date, 5), \"שיחות\": calls}]",
+          "columns": []
+        }
+      ],
+      "options": {
+        "xField": "יום",
+        "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "never",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e4e9eb"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "שיחות"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e4e9eb"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 26,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "📈 7 הימים האחרונים",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 27,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "נחיתות והמראות ביום",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -508,16 +1758,26 @@
       "options": {
         "xField": "יום",
         "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "never",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
         "legend": {
           "showLegend": true,
           "placement": "bottom",
           "displayMode": "list"
         },
-        "stacking": "none",
-        "showValue": "never"
+        "tooltip": {
+          "mode": "multi"
+        }
       },
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e8b23a"
+          }
+        },
         "overrides": [
           {
             "matcher": {
@@ -550,110 +1810,22 @@
             ]
           }
         ]
-      }
-    },
-    {
-      "id": 9,
-      "title": "המטוסים עכשיו",
-      "type": "table",
+      },
+      "id": 28,
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "${DS_INFINITY}"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 13,
-        "w": 16,
-        "h": 11
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "yesoreyeram-infinity-datasource",
-            "uid": "${DS_INFINITY}"
-          },
-          "type": "json",
-          "source": "url",
-          "format": "table",
-          "parser": "backend",
-          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/aircraft?lat=32.0055&lon=34.8854&dist=54",
-          "url_options": {
-            "method": "GET",
-            "data": ""
-          },
-          "root_selector": "[ac[$exists(lat)].{\"אות קריאה\": $trim(flight), \"סוג\": t, \"רישום\": r, \"גובה (רגל)\": alt_baro, \"מהירות (קשר)\": gs, \"קצב (רגל/דקה)\": baro_rate, \"כיוון\": track, \"squawk\": squawk}]",
-          "columns": []
-        }
-      ],
-      "options": {
-        "showHeader": true,
-        "sortBy": [
-          {
-            "displayName": "גובה (רגל)",
-            "desc": false
-          }
-        ]
-      },
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto"
-          }
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "squawk"
-            },
-            "properties": [
-              {
-                "id": "mappings",
-                "value": [
-                  {
-                    "type": "value",
-                    "options": {
-                      "7700": {
-                        "color": "red",
-                        "text": "7700 חירום"
-                      },
-                      "7600": {
-                        "color": "orange",
-                        "text": "7600 קשר"
-                      },
-                      "7500": {
-                        "color": "red",
-                        "text": "7500"
-                      }
-                    }
-                  }
-                ]
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-text"
-                }
-              }
-            ]
-          }
-        ]
       }
     },
     {
-      "id": 10,
-      "title": "החברות הכי פעילות היום",
       "type": "barchart",
-      "datasource": {
-        "type": "yesoreyeram-infinity-datasource",
-        "uid": "${DS_INFINITY}"
-      },
+      "title": "דקות בחריגה והתרעות ביום",
+      "description": "",
       "gridPos": {
-        "x": 16,
-        "y": 13,
-        "w": 8,
-        "h": 11
+        "x": 12,
+        "y": 51,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -671,17 +1843,25 @@
             "method": "GET",
             "data": ""
           },
-          "root_selector": "[today.topAirlines.{\"חברה\": name, \"טיסות\": count}]",
+          "root_selector": "[week.{\"יום\": $substring(date, 5), \"דקות בחריגה\": anomalyMinutes, \"התרעות\": alerts}]",
           "columns": []
         }
       ],
       "options": {
-        "xField": "חברה",
-        "orientation": "horizontal",
+        "xField": "יום",
+        "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "never",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
         "legend": {
-          "showLegend": false
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "list"
         },
-        "showValue": "auto"
+        "tooltip": {
+          "mode": "multi"
+        }
       },
       "fieldConfig": {
         "defaults": {
@@ -690,9 +1870,454 @@
             "fixedColor": "#e8b23a"
           }
         },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "דקות בחריגה"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e8b23a"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "התרעות"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e0533d"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 29,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "row",
+      "title": "🛠 מצב המערכת",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 59,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [],
+      "id": 30,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "מצב עכשיו",
+      "description": "בדיקת זמינות כל 5 דקות (natbag-healthcheck)",
+      "gridPos": {
+        "x": 0,
+        "y": 60,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": status.state}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#e4e9eb",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "ok": {
+                  "text": "תקין",
+                  "color": "#7cc59a"
+                },
+                "down": {
+                  "text": "תקלה",
+                  "color": "#e0533d"
+                },
+                "stale": {
+                  "text": "אין בדיקה טרייה",
+                  "color": "#e8b23a"
+                },
+                "unknown": {
+                  "text": "לא ידוע",
+                  "color": "#5d6f78"
+                }
+              }
+            }
+          ]
+        },
         "overrides": []
+      },
+      "id": 31,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "זמינות היום",
+      "description": "",
+      "gridPos": {
+        "x": 6,
+        "y": 60,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": status.uptimeToday}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#e0533d",
+                "value": null
+              },
+              {
+                "color": "#e8b23a",
+                "value": 95
+              },
+              {
+                "color": "#7cc59a",
+                "value": 99
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 32,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "זמינות 30 יום",
+      "description": "",
+      "gridPos": {
+        "x": 12,
+        "y": 60,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": status.uptime30}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#e0533d",
+                "value": null
+              },
+              {
+                "color": "#e8b23a",
+                "value": 95
+              },
+              {
+                "color": "#7cc59a",
+                "value": 99
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 33,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "זמן תגובה ממוצע היום",
+      "description": "",
+      "gridPos": {
+        "x": 18,
+        "y": 60,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "{\"n\": status.avgLatencyToday}",
+          "columns": []
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#7cc59a",
+                "value": null
+              },
+              {
+                "color": "#e8b23a",
+                "value": 1500
+              },
+              {
+                "color": "#e0533d",
+                "value": 4000
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "id": 34,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
+      }
+    },
+    {
+      "type": "barchart",
+      "title": "זמינות לפי יום (30 יום)",
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "${DS_INFINITY}"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/stats",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "[status.days.{\"יום\": $substring(date, 5), \"זמינות %\": uptime}]",
+          "columns": []
+        }
+      ],
+      "options": {
+        "xField": "יום",
+        "orientation": "vertical",
+        "stacking": "none",
+        "showValue": "never",
+        "barWidth": 0.8,
+        "groupWidth": 0.7,
+        "legend": {
+          "showLegend": false,
+          "placement": "bottom",
+          "displayMode": "list"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#7cc59a"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "זמינות %"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#7cc59a"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "id": 35,
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "${DS_INFINITY}"
       }
     }
   ],
-  "description": "טיסות סביב נתב\"ג מ-natbag-proxy (Infinity): מטוסים עכשיו, נחיתות והמראות לפי שעה, שבוע, חברות, זמינות וקו טלפוני."
+  "description": "נתב\"ג במבט אחד: המטוסים עכשיו, היום, הקו הטלפוני, השבוע ומצב המערכת (natbag-proxy דרך Infinity)."
 }

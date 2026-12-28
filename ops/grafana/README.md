@@ -1,6 +1,6 @@
 # לוח טיסות ב-Grafana Cloud
 
-`natbag-flights-dashboard.json` מציג את הטיסות סביב נתב"ג ישירות מ-natbag-proxy, דרך התוסף Infinity. לא צריך להתקין שום דבר על שרת.
+`natbag-flights-dashboard.json` – נתב"ג במבט אחד, ישירות מ-natbag-proxy דרך התוסף Infinity: המטוסים עכשיו, היום, הקו הטלפוני, 7 ימים ומצב המערכת. לא צריך להתקין שום דבר על שרת.
 
 1. **Administration → Plugins and data → Plugins** → מחפשים **Infinity** → **Install**.
 2. **Connections → Data sources → Add new data source → Infinity**:
