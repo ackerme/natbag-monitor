@@ -125,6 +125,27 @@ td.d{color:var(--dim)}
 .stack li[dir=ltr]{text-align:right}
 @media (max-width:860px){.stack{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* ---------- בירור טיסה ---------- */
+.find{max-width:440px}
+.find label{display:block;font-weight:500;margin-bottom:8px}
+.findrow{display:flex;gap:10px}
+.find input{flex:1;min-width:0;font:inherit;font-family:var(--mono);font-size:1.15rem;direction:ltr;text-align:right;text-transform:uppercase;color:var(--ink);background:#25313a;border:1px solid var(--rule);border-radius:3px;padding:10px 14px}
+.find input::placeholder{text-transform:none;font-family:var(--sans);font-size:1rem;color:var(--dim)}
+.find input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.find button{cursor:pointer;font:inherit;font-weight:500}
+.find small{display:block;color:var(--dim);margin-top:8px;font-size:.88rem}
+/* ---------- כרטיסים ---------- */
+.features{padding:56px 0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:8px;padding:22px;border:1px solid var(--rule);background:var(--panel);border-radius:4px;text-decoration:none;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--ink);transform:translateY(-2px)}
+.card .ic{font-size:1.4rem;color:var(--amber);line-height:1}
+.card b{font-size:1.12rem}
+.card>span:last-child{color:var(--dim);font-size:.95rem}
+@media (max-width:980px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+footer .flinks a{color:var(--ink)}
 footer{padding:36px 0 48px;color:var(--dim);font-size:.9rem}
 footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 footer p{max-width:60ch}
@@ -138,12 +159,10 @@ footer p{max-width:60ch}
     <a class="brand" href="index.html">מוניטור נתב"ג</a>
     <nav aria-label="ניווט ראשי">
       <a href="monitor.html">רדאר</a>
+      <a href="pickup.html">הטיסה שלי</a>
       <a href="atc.html">קשר מגדל</a>
-      <a href="pickup.html">לאסוף מהשדה</a>
+      <a href="index.html#phone">קו טלפוני</a>
       <a href="stats.html">סטטיסטיקה</a>
-      <a href="stats.html#status">מצב המערכת</a>
-      <a href="#phone">קו טלפוני</a>
-      <a href="https://github.com/ackerme/natbag-monitor">קוד מקור</a>
     </nav>
     <span class="clock" id="clock" title="שעון אוניברסלי, כמו במגדל הפיקוח">--:--:--Z</span>
   </div>
@@ -154,12 +173,15 @@ footer p{max-width:60ch}
   <div class="wrap">
     <div>
       <h1 id="h1">מה קורה עכשיו בשמי נתב"ג</h1>
-      <p class="lede">כל מטוס בטווח 80 ק"מ מהשדה, ממקורות ADS-B פתוחים. המערכת מזהה מי נוחת ומי ממריא, ומתריעה כשמטוס בגישה הסופית סוטה מהכיוון למסלול.</p>
-      <div class="actions">
-        <a class="btn primary" href="monitor.html">לרדאר המלא</a>
-        <a class="btn" href="pickup.html">מתי לצאת לאסוף?</a>
-        <a class="btn" href="stats.html">סטטיסטיקה של היום</a>
-      </div>
+      <p class="lede">כל המטוסים סביב נמל התעופה בן גוריון, בזמן אמת: מי נוחת, מי ממריא, ומה אומרים במגדל.</p>
+      <form class="find" action="pickup.html" role="search">
+        <label for="f">בירור טיסה</label>
+        <div class="findrow">
+          <input id="f" name="f" type="text" placeholder="מספר טיסה, למשל LY001" autocomplete="off" maxlength="10" required>
+          <button class="btn primary" type="submit">חפש</button>
+        </div>
+        <small>מתי נוחת, מאיפה, ומתי לצאת לאסוף.</small>
+      </form>
     </div>
 
     <figure class="scopebox" aria-label="תצוגה חיה של המטוסים סביב נתב&quot;ג">
@@ -174,81 +196,17 @@ footer p{max-width:60ch}
   </div>
 </section>
 
-<section id="what" aria-labelledby="what-h">
-  <div class="wrap">
-    <h2 id="what-h">מה יש במערכת</h2>
-    <p class="intro">כל מטוס מסחרי משדר כמה פעמים בשנייה את המיקום, הגובה, המהירות והכיוון שלו. תחנות קליטה של מתנדבים אוספות את השידורים, והמערכת מנתחת אותם כל דקה.</p>
-    <dl class="defs">
-      <div><dt>רדאר</dt><dd>נתב"ג במרכז, וכל מטוס במיקום ובגובה האמיתיים שלו. ארבעה חלונות נפרדים: נוסעים, מטוסי תדלוק, מטוסים קלים ומסוקים, והכול יחד.</dd></div>
-      <div><dt>מפת לוויין</dt><dd>אזור השדה מלמעלה, עם המטוסים ועם עיגול אזור הגישה הסופית, 25 ק"מ מהמסלול.</dd></div>
-      <div><dt>התרעת סטייה</dt><dd>מטוס נוסעים בגישה סופית שהכיוון שלו לא מכוון למסלול, לאורך שלוש קריאות רצופות.</dd></div>
-      <div><dt>מדד חריגה בתנועה</dt><dd>מטוסים בהמתנה, מטוסים שהסתובבו ונחיתות שנעצרו, לעומת הקצב הרגיל. מדד לתנועה האווירית בלבד, לא מערכת התרעה.</dd></div>
-      <div><dt>מטוסי תדלוק</dt><dd>התרעה נפרדת כשיש באזור שניים או יותר מטוסי תדלוק אמריקאיים או ישראליים.</dd></div>
-      <div><dt>קשר המגדל בשידור חי</dt><dd>כפתור "קשר מגדל" בדף המעקב מנגן בשידור חי את התקשורת בין הטייסים למגדל הפיקוח, לקרקע ולגישה של נתב"ג. השמע באדיבות <a href="https://www.liveatc.net/search/?icao=LLBG" target="_blank" rel="noopener">LiveATC.net</a> ומשמש באישורם.</dd></div>
-      <div><dt>סטטיסטיקה ומצב המערכת</dt><dd>נחיתות והמראות לפי שעה, החברות הפעילות, וזמינות השרת ב-30 הימים האחרונים. נאסף גם כשאף אחד לא פותח את האתר.</dd></div>
-    </dl>
+
+
+
+<section class="features" aria-label="מה אפשר לעשות כאן">
+  <div class="wrap cards">
+    <a class="card" href="monitor.html"><span class="ic" aria-hidden="true">◎</span><b>רדאר חי</b><span>כל מטוס במרחק 80 ק"מ: גובה, מהירות, ולאן הוא טס. התרעה על סטייה בגישה ועל קוד חירום.</span></a>
+    <a class="card" href="pickup.html"><span class="ic" aria-hidden="true">✈</span><b>הטיסה שלי</b><span>מקלידים מספר טיסה ומקבלים מתי היא נוחתת באמת, מתי הנוסע יוצא, ומתי לצאת מהבית.</span></a>
+    <a class="card" href="atc.html"><span class="ic" aria-hidden="true">◉</span><b>קשר המגדל בעברית</b><span>מה הפקחים אומרים לטייסים, מתורגם לעברית תוך שניות, עם המטוס שאליו פונים.</span></a>
+    <a class="card" href="#phone"><span class="ic" aria-hidden="true">☎</span><b>קו טלפוני</b><span dir="rtl">כל המידע בהקראה, מכל טלפון – גם כשר: <span dir="ltr">077-2292885</span></span></a>
   </div>
 </section>
-
-<section id="how" aria-labelledby="how-h">
-  <div class="wrap">
-    <h2 id="how-h">איך הנתונים זורמים</h2>
-    <p class="intro">שרת קטן ב-AWS Lambda אוסף את הנתונים ומגיש אותם לאתר ולקו הטלפוני. כל התשתית מוגדרת כקוד ונפרסת אוטומטית מ-GitHub.</p>
-    <div class="diagram">
-      <svg viewBox="0 0 1000 300" role="img" aria-label="תרשים: שידורי ADS-B עוברים דרך רשתות קליטה לשרת ב-AWS, ומשם לאתר, לקו הטלפוני ולאוסף הנתונים">
-        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9daab1"/></marker></defs>
-        <g fill="none" stroke="#9daab1" stroke-width="1.4" marker-end="url(#ah)">
-          <path d="M840,70 H742"/>
-          <path d="M600,70 H502"/>
-          <path d="M360,70 C300,70 300,40 222,40"/>
-          <path d="M360,80 C300,80 300,130 222,130"/>
-          <path d="M430,104 V182"/>
-          <path d="M360,222 H222"/>
-        </g>
-        <g font-size="17" fill="#e4e9eb" text-anchor="middle">
-          <rect x="842" y="40" width="140" height="60" rx="2" fill="#313f47" stroke="#46565f"/>
-          <text x="912" y="66">שידור מהמטוס</text><text x="912" y="88" font-size="14" fill="#9daab1">ADS-B</text>
-
-          <rect x="602" y="40" width="138" height="60" rx="2" fill="#313f47" stroke="#46565f"/>
-          <text x="671" y="66">רשתות קליטה</text><text x="671" y="88" font-size="14" fill="#9daab1">3 רשתות פתוחות</text>
-
-          <rect x="362" y="36" width="138" height="68" rx="2" fill="#313f47" stroke="#e4e9eb"/>
-          <text x="431" y="64">שרת ביניים</text><text x="431" y="88" font-size="14" fill="#9daab1">AWS Lambda</text>
-
-          <rect x="80" y="12" width="140" height="56" rx="2" fill="#313f47" stroke="#46565f"/>
-          <text x="150" y="38">האתר</text><text x="150" y="58" font-size="14" fill="#9daab1">GitHub Pages</text>
-
-          <rect x="80" y="104" width="140" height="56" rx="2" fill="#313f47" stroke="#46565f"/>
-          <text x="150" y="130">קו טלפוני</text><text x="150" y="150" font-size="14" fill="#9daab1">ימות המשיח</text>
-
-          <rect x="362" y="184" width="138" height="76" rx="2" fill="#313f47" stroke="#46565f"/>
-          <text x="431" y="212">אוסף נתונים</text><text x="431" y="232" font-size="14" fill="#9daab1">רץ כל דקה</text><text x="431" y="250" font-size="14" fill="#9daab1">EventBridge</text>
-
-          <rect x="80" y="200" width="140" height="60" rx="2" fill="#313f47" stroke="#46565f"/>
-          <text x="150" y="226">סטטיסטיקה</text><text x="150" y="246" font-size="14" fill="#9daab1">DynamoDB</text>
-        </g>
-        <text x="612" y="290" font-size="14" fill="#9daab1" text-anchor="middle">התרעות CloudWatch ומתג כיבוי אוטומטי אם העלות עוברת דולר בחודש</text>
-      </svg>
-    </div>
-  </div>
-</section>
-
-<section id="logic" aria-labelledby="logic-h">
-  <div class="wrap">
-    <h2 id="logic-h">איך מזהים נחיתה, המראה וסטייה</h2>
-    <p class="intro">שום החלטה לא נשענת על נתון בודד. כל כלל משלב גובה, מרחק, קצב טיפוס או ירידה וכיוון הטיסה ביחס לשדה.</p>
-    <table>
-      <thead><tr><th scope="col">מצב</th><th scope="col">התנאי</th></tr></thead>
-      <tbody>
-        <tr><td>על הקרקע</td><td class="d">מדווח "על הקרקע", או נע מתחת ל-<span class="n">80</span> קמ"ש בגובה נמוך. לא נכנס לחישובים.</td></tr>
-        <tr><td>נוחת</td><td class="d">עד <span class="n">40</span> ק"מ מהשדה, מתחת ל-<span class="n">2,500</span> מ' ויורד, או רחוק יותר כשהוא יורד מהר ומכוון לשדה.</td></tr>
-        <tr><td>המריא</td><td class="d">עד <span class="n">40</span> ק"מ, מתחת ל-<span class="n">3,000</span> מ' ומטפס, או מטפס מהר ומתרחק מהשדה.</td></tr>
-        <tr><td>סטייה בגישה</td><td class="d">בגישה הסופית, הפרש בין כיוון הטיסה לכיוון המסלול לאורך <span class="n">3</span> קריאות רצופות, ולא כשהמטוס כבר מתקן.</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
 <section id="phone" aria-labelledby="phone-h">
   <div class="wrap phone">
     <div>
@@ -270,25 +228,12 @@ footer p{max-width:60ch}
   </div>
 </section>
 
-<section id="tech" aria-labelledby="tech-h">
-  <div class="wrap">
-    <h2 id="tech-h">טכנולוגיות</h2>
-    <p class="intro">אתר סטטי בלי build, שרת serverless ב-AWS בתקציב של דולר בחודש, ופריסה אוטומטית עם בדיקות אבטחה בכל שינוי.</p>
-    <div class="stack">
-      <div><h3>אתר</h3><ul><li dir="ltr">JavaScript</li><li dir="ltr">HTML Canvas</li><li dir="ltr">Leaflet</li><li dir="ltr">GitHub Pages</li></ul></div>
-      <div><h3>AWS</h3><ul><li dir="ltr">Lambda</li><li dir="ltr">SAM / CloudFormation</li><li dir="ltr">DynamoDB</li><li dir="ltr">EventBridge</li><li dir="ltr">CloudWatch</li><li dir="ltr">SSM Parameter Store</li><li dir="ltr">Budgets</li><li dir="ltr">EC2</li></ul></div>
-      <div><h3>פריסה ואבטחה</h3><ul><li dir="ltr">GitHub Actions</li><li dir="ltr">OIDC (no keys)</li><li dir="ltr">CodeQL</li><li dir="ltr">Gitleaks</li><li dir="ltr">Checkov</li><li dir="ltr">Dependabot</li><li dir="ltr">Docker</li><li dir="ltr">Tailscale Funnel</li></ul></div>
-      <div><h3>נתונים</h3><ul><li dir="ltr">adsb.lol</li><li dir="ltr">airplanes.live</li><li dir="ltr">adsb.fi</li><li dir="ltr">data.gov.il</li><li dir="ltr">IVR webhooks</li></ul></div>
-    </div>
-  </div>
-</section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>פרויקט אישי ללמידה. לא מערכת בטיחות, לא מערכת התרעה של פיקוד העורף ולא לשימוש מבצעי.</p>
-    <p>שמע קשר המגדל: <a href="https://www.liveatc.net/" target="_blank" rel="noopener">LiveATC.net</a>, באישורם.</p>
-    <a href="https://github.com/ackerme/natbag-monitor">הקוד ב-GitHub</a>
+    <p>פרויקט אישי ללמידה. לא מערכת בטיחות, לא מערכת התרעה של פיקוד העורף ולא לשימוש מבצעי. שמע קשר המגדל: <a href="https://www.liveatc.net/" target="_blank" rel="noopener">LiveATC.net</a>, באישורם.</p>
+    <p class="flinks"><a href="about.html">איך זה בנוי</a> · <a href="stats.html#status">מצב המערכת</a> · <a href="https://github.com/ackerme/natbag-monitor">הקוד ב-GitHub</a></p>
   </div>
 </footer>
 
