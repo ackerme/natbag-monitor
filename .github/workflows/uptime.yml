@@ -23,7 +23,7 @@ jobs:
     env:
       SITE: https://ackerme.github.io/natbag-monitor/
       API: https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws
-      RELAY: https://natbag-relay.taile28b6f.ts.net
+      RELAY: https://natbag-relay.taile28b6f.ts.net:8443   # Funnel על 8443 – 443 של השרת שייך לאתר אחר
     steps:
       - name: בדיקות
         shell: bash

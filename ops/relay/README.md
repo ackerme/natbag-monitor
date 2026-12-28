@@ -76,14 +76,15 @@ https://<שם-המכונה>.<tailnet>.ts.net/llbg.mp3
    ```bash
    curl -fsSL https://tailscale.com/install.sh | sh
    tailscale up --hostname natbag-relay      # מדפיס קישור – פותחים אותו בדפדפן ומתחברים לחשבון Tailscale
-   tailscale funnel --bg 8100                # בפעם הראשונה: קישור לאישור Funnel בחשבון
-   tailscale funnel status                   # הכתובת: https://natbag-relay.<tailnet>.ts.net
+   tailscale funnel --bg --https=8443 8100   # בפעם הראשונה: קישור לאישור Funnel בחשבון
+   tailscale funnel status                   # הכתובת: https://natbag-relay.<tailnet>.ts.net:8443
    ```
+   **לא על 443** כשהשרת משותף: Funnel תופס את 443 (על כתובת ה-Tailscale), ושרת אינטרנט אחר על אותו שרת שמנסה לפתוח 443 לא עולה. Funnel מאפשר 443, 8443 או 10000.
 4. **בימות המשיח**, בשלוחה 5, "שידור חי אינטרנטי":
    ```
-   https://natbag-relay.<tailnet>.ts.net/<הנתיב הסודי>.mp3
+   https://natbag-relay.<tailnet>.ts.net:8443/<הנתיב הסודי>.mp3
    ```
-5. **בדיקה מבחוץ:** `curl -s --max-time 10 https://natbag-relay.<tailnet>.ts.net/<הנתיב>.mp3 -o t.mp3 && ls -l t.mp3`.
+5. **בדיקה מבחוץ:** `curl -s --max-time 10 https://natbag-relay.<tailnet>.ts.net:8443/<הנתיב>.mp3 -o t.mp3 && ls -l t.mp3`.
 
 **ניטור:** `.github/workflows/uptime.yml` בודק כל 10 דקות ש-`/healthz` עונה ושהממסר מחובר לשידור (`upstream: true`). אם לא – הריצה נכשלת ו-GitHub שולח מייל.
 
