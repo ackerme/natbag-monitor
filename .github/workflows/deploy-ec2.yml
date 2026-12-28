@@ -1,0 +1,93 @@
+# פריסה לשרת ה-EC2 (ממסר שלוחה 5 + תמלול קשר המגדל) – אוטומטית בכל שינוי ב-ops/relay או ops/atc ב-main.
+# GitHub נכנס ל-AWS עם OIDC (בלי מפתחות) ומריץ על השרת רק את מסמך ה-SSM הקבוע natbag-deploy,
+# עם ה-SHA של הקומיט – כך השרת מריץ בדיוק את מה שב-git. ההקמה החד-פעמית: ops/ec2-deploy/README.md.
+name: Deploy EC2
+
+on:
+  push:
+    branches: [main]
+    paths: ["ops/relay/**", "ops/atc/**", ".github/workflows/deploy-ec2.yml"]
+  workflow_dispatch:
+    inputs:
+      component:
+        description: מה לפרוס
+        type: choice
+        options: [all, relay, atc]
+        default: all
+
+permissions:
+  contents: read
+  id-token: write                 # OIDC ל-AWS
+
+concurrency:
+  group: deploy-ec2
+  cancel-in-progress: false
+
+env:
+  ROLE_ARN: arn:aws:iam::390117819137:role/gha-natbag-ec2-deploy
+  REGION: il-central-1
+  INSTANCE: i-067f4b76c6701e0c3
+  PUBLIC: https://natbag-relay.taile28b6f.ts.net
+
+jobs:
+  deploy:
+    name: פריסה לשרת
+    runs-on: ubuntu-latest
+    environment: ec2
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: מה השתנה
+        id: what
+        env:
+          INPUT_COMPONENT: ${{ inputs.component }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then C="$INPUT_COMPONENT"
+          else
+            CH=$(git diff --name-only HEAD~1 HEAD)
+            R=$(echo "$CH" | grep -c '^ops/relay/' || true); A=$(echo "$CH" | grep -c '^ops/atc/' || true)
+            if [ "$R" -gt 0 ] && [ "$A" -gt 0 ]; then C=all; elif [ "$R" -gt 0 ]; then C=relay; elif [ "$A" -gt 0 ]; then C=atc; else C=all; fi
+          fi
+          echo "component=$C" >> "$GITHUB_OUTPUT"
+          echo "פורס: $C, קומיט $GITHUB_SHA"
+
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.REGION }}
+
+      - name: הרצה על השרת (SSM)
+        env:
+          COMPONENT: ${{ steps.what.outputs.component }}
+        run: |
+          CID=$(aws ssm send-command --instance-ids "$INSTANCE" --document-name natbag-deploy \
+            --parameters "component=$COMPONENT,ref=$GITHUB_SHA" --comment "github $GITHUB_RUN_ID" \
+            --query Command.CommandId --output text)
+          echo "פקודה: $CID"
+          for i in $(seq 1 150); do
+            S=$(aws ssm get-command-invocation --command-id "$CID" --instance-id "$INSTANCE" --query Status --output text 2>/dev/null || echo Pending)
+            case "$S" in Success|Failed|Cancelled|TimedOut|Cancelling) break;; esac
+            sleep 10
+          done
+          echo "מצב: $S"
+          aws ssm get-command-invocation --command-id "$CID" --instance-id "$INSTANCE" \
+            --query '[StandardOutputContent,StandardErrorContent]' --output text | tail -60
+          [ "$S" = Success ]
+
+      - name: בדיקה מבחוץ
+        env:
+          COMPONENT: ${{ steps.what.outputs.component }}
+        run: |
+          ok=1
+          if [ "$COMPONENT" != atc ]; then
+            curl -fsS --retry 5 --retry-delay 5 "$PUBLIC/healthz" | tee /dev/stderr | grep -q '"upstream":true' || { echo "::error::הממסר לא מחובר לשידור"; ok=0; }
+          fi
+          if [ "$COMPONENT" != relay ]; then
+            curl -fsS --retry 5 --retry-delay 5 "$PUBLIC/atc/healthz" | tee /dev/stderr | grep -q '"ok":true' || { echo "::error::שירות התמלול לא עונה"; ok=0; }
+          fi
+          echo
+          [ "$ok" = 1 ]
