@@ -23,6 +23,7 @@ jobs:
     env:
       SITE: https://ackerme.github.io/natbag-monitor/
       API: https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws
+      RELAY_CDN: https://d2po867lrj5iho.cloudfront.net
       RELAY: https://natbag-relay.taile28b6f.ts.net:8443   # Funnel על 8443 – 443 של השרת שייך לאתר אחר
     steps:
       - name: בדיקות
@@ -52,4 +53,6 @@ jobs:
           check "בדיקת AWS רצה"   "$API/stats"   '.status.lastCheck.t > (now * 1000 - 20 * 60 * 1000)'
           # ממסר השמע של שלוחה 5 (EC2 + Tailscale Funnel): עונה ומחובר לשידור של LiveATC
           check "ממסר שלוחה 5"    "$RELAY/healthz" '.ok == true and .upstream == true'
+          # הכתובת שימות המשיח משתמשת בה: CloudFront על 443 → Funnel על 8443 (ops/ec2-deploy/relay-cdn.yaml)
+          check "שלוחה 5 דרך CloudFront" "$RELAY_CDN/healthz" '.ok == true and .upstream == true'
           exit $fail

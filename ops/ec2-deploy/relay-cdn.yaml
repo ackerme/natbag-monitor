@@ -1,0 +1,55 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  כתובת https רגילה (פורט 443) לממסר שלוחה 5. ימות המשיח לא מקבלת כתובת עם פורט, ו-Funnel על 443
+  בשרת המשותף מונע מהאתר השני לעלות – לכן CloudFront מקבל על 443 ומעביר ל-Funnel על 8443.
+  בלי מטמון (שידור חי), רק GET/HEAD. במסגרת השכבה החינמית של CloudFront.
+
+Parameters:
+  RelayHost:
+    Type: String
+    Default: natbag-relay.taile28b6f.ts.net
+  RelayPort:
+    Type: Number
+    Default: 8443
+
+Resources:
+  RelayCdn:
+    Type: AWS::CloudFront::Distribution
+    Metadata:
+      checkov:
+        skip:
+          - id: CKV_AWS_68
+            comment: "WAF עולה לפחות 5 דולר בחודש; אין כאן טופס או API – רק GET לשידור, והנתיב הסודי הוא ההגנה"
+          - id: CKV_AWS_174
+            comment: "כתובת ברירת המחדל של CloudFront (*.cloudfront.net) לא מאפשרת לקבוע TLS מינימלי; תעודה משלך מחייבת דומיין"
+          - id: CKV_AWS_86
+            comment: "לוגים של CloudFront נכתבים ל-S3 בתשלום; הממסר עצמו רושם כל מאזין, ובדיקת הזמינות רצה כל 10 דקות"
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: natbag extension 5 relay - 443 in front of Tailscale Funnel 8443
+        HttpVersion: http2
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: relay
+            DomainName: !Ref RelayHost
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              HTTPSPort: !Ref RelayPort
+              OriginSSLProtocols: [TLSv1.2]
+              OriginReadTimeout: 60
+              OriginKeepaliveTimeout: 60
+        DefaultCacheBehavior:
+          TargetOriginId: relay
+          ViewerProtocolPolicy: https-only         # ימות המשיח משתמשת ב-https; כך הנתיב הסודי לא עובר בטקסט גלוי
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: false
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad          # Managed-CachingDisabled
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac  # Managed-AllViewerExceptHostHeader
+
+Outputs:
+  Url:
+    Description: הכתובת לימות המשיח – להוסיף את הנתיב הסודי (/....mp3)
+    Value: !Sub "https://${RelayCdn.DomainName}"

@@ -80,10 +80,13 @@ https://<שם-המכונה>.<tailnet>.ts.net/llbg.mp3
    tailscale funnel status                   # הכתובת: https://natbag-relay.<tailnet>.ts.net:8443
    ```
    **לא על 443** כשהשרת משותף: Funnel תופס את 443 (על כתובת ה-Tailscale), ושרת אינטרנט אחר על אותו שרת שמנסה לפתוח 443 לא עולה. Funnel מאפשר 443, 8443 או 10000.
-4. **בימות המשיח**, בשלוחה 5, "שידור חי אינטרנטי":
+4. **כתובת בלי פורט לימות המשיח.** ימות המשיח לא מקבלת כתובת עם פורט, ולכן CloudFront מקבל על 443 ומעביר ל-Funnel על 8443 (חינם, בלי מטמון). פעם אחת, ב-CloudShell של חשבון השרת:
+   ```bash
+   curl -fsSLO https://raw.githubusercontent.com/ackerme/natbag-monitor/main/ops/ec2-deploy/relay-cdn.yaml
+   aws cloudformation deploy --region il-central-1 --stack-name natbag-relay-cdn --template-file relay-cdn.yaml
+   aws cloudformation describe-stacks --region il-central-1 --stack-name natbag-relay-cdn --query 'Stacks[0].Outputs[0].OutputValue' --output text
    ```
-   https://natbag-relay.<tailnet>.ts.net:8443/<הנתיב הסודי>.mp3
-   ```
+   בשלוחה 5, "שידור חי אינטרנטי": `https://<הכתובת שיצאה>.cloudfront.net/<הנתיב הסודי>.mp3`
 5. **בדיקה מבחוץ:** `curl -s --max-time 10 https://natbag-relay.<tailnet>.ts.net:8443/<הנתיב>.mp3 -o t.mp3 && ls -l t.mp3`.
 
 **ניטור:** `.github/workflows/uptime.yml` בודק כל 10 דקות ש-`/healthz` עונה ושהממסר מחובר לשידור (`upstream: true`). אם לא – הריצה נכשלת ו-GitHub שולח מייל.
