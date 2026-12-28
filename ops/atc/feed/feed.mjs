@@ -28,7 +28,7 @@ const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(Str
 const HALLUCINATION = /^(?:thank you\.?|thanks for watching\.?|you\.?|bye\.?|\.+|okay\.?|so\.?)$/i;
 
 export function createFeed({
-  token, proxyUrl, siteOrigin = "https://ackerme.github.io", dataDir = null,
+  token, proxyUrl, siteOrigin = "https://ackerme.github.io", dataDir = null, translateToken = "",
   fetchImpl = fetch, now = () => Date.now(), keep = 200, aircraftTtlMs = 15_000,
   log = (msg, extra = {}) => console.log(JSON.stringify({ t: new Date().toISOString(), msg, ...extra })),
 } = {}) {
@@ -67,13 +67,26 @@ export function createFeed({
     } catch (e) { log("שמירה לדיסק נכשלה", { error: e.message }); }
   }
 
+  // משפט שהתבניות לא תרגמו במלואו → Amazon Translate (דרך natbag-proxy, עם סוד). כשל = נשאר בלי.
+  async function machineTranslate(text) {
+    if (!translateToken) return null;
+    try {
+      const r = await fetchImpl(`${String(proxyUrl).replace(/\/?$/, "/")}translate`, {
+        method: "POST", headers: { "Content-Type": "application/json", "X-Atc-Token": translateToken },
+        body: JSON.stringify({ text: text.slice(0, 500) }), signal: AbortSignal.timeout(6000) });
+      if (!r.ok) { log("תרגום מכונה נכשל", { status: r.status }); return null; }
+      return (await r.json()).he || null;
+    } catch (e) { log("תרגום מכונה נכשל", { error: e.message }); return null; }
+  }
+
   async function ingest(body) {
     const text = String(body?.text || "").trim().slice(0, 600);
     if (!text || HALLUCINATION.test(text)) return null;
     const r = translate(text, await aircraft());
+    const mt = r.confidence === "high" ? null : await machineTranslate(text);
     const item = {
       id: ++seq, t: Number(body.t) || now(), dur: Math.round((Number(body.dur) || 0) * 10) / 10,
-      en: text, he: r.he, callsign: r.callsign, match: r.match, from: r.from, confidence: r.confidence,
+      en: text, he: r.he, mt, callsign: r.callsign, match: r.match, from: r.from, confidence: r.confidence,
       plane: r.aircraft ? { type: r.aircraft.type, altM: r.aircraft.altM, distKm: r.aircraft.distKm } : null,
       asr: { logprob: body.logprob ?? null, nsp: body.nsp ?? null },
     };
@@ -129,6 +142,7 @@ if (isMain) {
     proxyUrl: process.env.PROXY_URL || "https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/",
     siteOrigin: process.env.SITE_ORIGIN || "https://ackerme.github.io",
     dataDir,
+    translateToken: process.env.TRANSLATE_TOKEN || "",
   });
   const port = Number(process.env.PORT || 8200);
   server.listen(port, () => console.log(`atcfeed על פורט ${port}`));

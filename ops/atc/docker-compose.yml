@@ -11,6 +11,7 @@ services:
       INGEST_TOKEN: ${INGEST_TOKEN:?}
       PROXY_URL: ${PROXY_URL:-https://ivm4jwhxpy5vr5hw6lrdy7uyl40zcvnq.lambda-url.us-east-1.on.aws/}
       SITE_ORIGIN: ${SITE_ORIGIN:-https://ackerme.github.io}
+      TRANSLATE_TOKEN: ${TRANSLATE_TOKEN:-}      # תרגום מכונה (אופציונלי) – הסוד מ-SSM /natbag/atc/token בחשבון הראשי
     ports: ["127.0.0.1:8200:8200"]
     volumes: ["atc-data:/data"]
     restart: unless-stopped
