@@ -171,7 +171,8 @@ export function translate(text, aircraft = []) {
   const words = rest.split(/\s+/).filter(w => w && !FILLER.test(w)).length || 1;
   const coverage = hits.length ? Math.max(0, 1 - leftover.length / words) : 0;
   const confidence = coverage >= 0.8 ? "high" : coverage >= 0.5 ? "medium" : "low";
-  const parts = hits.map(h => h.he);
+  // Whisper לפעמים "נתקע" וחוזר על אותו ביטוי – בעברית מציגים כל ביטוי רצוף פעם אחת
+  const parts = hits.map(h => h.he).filter((t, i, a) => i === 0 || (t !== a[i - 1] && !a[i - 1].endsWith(t)));
   if (leftover.length && hits.length) parts.push(`[${leftover.join(" ")}]`);
   const he = hits.length ? parts.join(", ") : null;
   return { en, he, callsign: cs?.callsign ?? null, spoken: cs?.spoken ?? null, aircraft: cs?.aircraft ?? null,

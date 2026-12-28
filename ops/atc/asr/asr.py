@@ -102,13 +102,35 @@ def post(feed_url, token, item):
         return r.status
 
 
+def wanted(feed_url, cache={"t": 0.0, "v": False}):
+    """יש מישהו בעמוד קשר המגדל? (נשאל את feed, שמור 10 שניות). בלי צופים לא מתמללים – לא מעמיסים על השרת."""
+    if time.time() - cache["t"] < 10:
+        return cache["v"]
+    try:
+        with urllib.request.urlopen(feed_url.replace("/ingest", "/demand"), timeout=3) as r:
+            cache["v"] = bool(json.loads(r.read()).get("want"))
+    except Exception:  # noqa: BLE001
+        cache["v"] = False
+    cache["t"] = time.time()
+    return cache["v"]
+
+
+def repetitive(text):
+    """Whisper "נתקע": אותו רצף מילים חוזר שוב ושוב"""
+    w = text.lower().split()
+    return len(w) >= 12 and len(set(w)) / len(w) < 0.3
+
+
 def worker(q, model, feed_url, token):
     while True:
         audio, t0 = q.get()
+        if not wanted(feed_url):
+            continue
         started = time.time()
         try:
             segs, _ = model.transcribe(audio, language="en", beam_size=2, temperature=0.0, vad_filter=False,
-                                       condition_on_previous_text=False, without_timestamps=True, initial_prompt=PROMPT)
+                                       condition_on_previous_text=False, without_timestamps=True, initial_prompt=PROMPT,
+                                       compression_ratio_threshold=2.2, no_repeat_ngram_size=4)
             segs = list(segs)
             text = " ".join(s.text.strip() for s in segs).strip()
             if not text:
@@ -117,7 +139,7 @@ def worker(q, model, feed_url, token):
             nsp = float(max(s.no_speech_prob for s in segs))
             dur = len(audio) / SR
             rtf = (time.time() - started) / max(dur, 0.1)
-            if nsp > 0.6 or logprob < -1.3:
+            if nsp > 0.6 or logprob < -1.3 or repetitive(text):
                 log("דילוג – כנראה לא דיבור", text=text[:80], nsp=round(nsp, 2), logprob=round(logprob, 2))
                 continue
             post(feed_url, token, {"t": int(t0 * 1000), "dur": round(dur, 1), "text": text,
