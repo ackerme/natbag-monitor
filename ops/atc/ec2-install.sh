@@ -51,5 +51,8 @@ fi
 
 echo "== בודק"
 for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8200/healthz 2>/dev/null && { echo; break; }; sleep 2; done
-echo "== asr (30 שורות אחרונות)"; sleep 20; docker logs --tail 30 natbag-atc-asr-1 2>&1 || true
+echo "== asr (30 שורות אחרונות)"; sleep 45; docker logs --tail 30 natbag-atc-asr-1 2>&1 || true
+docker inspect -f 'asr: OOMKilled={{.State.OOMKilled}} ExitCode={{.State.ExitCode}} Restarts={{.RestartCount}} Status={{.State.Status}}' natbag-atc-asr-1 || true
+docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}' | grep -E 'natbag|hagefen' || true
+free -m | head -2
 echo "המודל נטען ברקע. מעקב: docker logs -f natbag-atc-asr-1   (מחכים ל\"המודל נטען\" ואז ל\"תומלל\")"

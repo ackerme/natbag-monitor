@@ -124,7 +124,7 @@ def worker(q, model, feed_url, token):
                                    "logprob": round(logprob, 2), "nsp": round(nsp, 2)})
             log("תומלל", dur=round(dur, 1), rtf=round(rtf, 2), text=text[:120])
         except Exception as e:  # noqa: BLE001 – שירות שרץ תמיד: נרשם וממשיכים
-            log("שגיאה בתמלול", error=str(e))
+            log("שגיאה בתמלול", error=repr(e))
 
 
 def main():
@@ -154,4 +154,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:  # noqa: BLE001 – שגיאה קטלנית נרשמת בלוג לפני היציאה
+        import traceback
+        log("שגיאה קטלנית", error=repr(e), trace=traceback.format_exc()[-1500:])
+        raise
