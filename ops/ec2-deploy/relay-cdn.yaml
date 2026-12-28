@@ -1,0 +1,46 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  כתובת https רגילה (פורט 443) לממסר שלוחה 5. ימות המשיח לא מקבלת כתובת עם פורט, ו-Funnel על 443
+  בשרת המשותף מונע מהאתר השני לעלות – לכן CloudFront מקבל על 443 ומעביר ל-Funnel על 8443.
+  בלי מטמון (שידור חי), רק GET/HEAD. במסגרת השכבה החינמית של CloudFront.
+
+Parameters:
+  RelayHost:
+    Type: String
+    Default: natbag-relay.taile28b6f.ts.net
+  RelayPort:
+    Type: Number
+    Default: 8443
+
+Resources:
+  RelayCdn:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: natbag extension 5 relay - 443 in front of Tailscale Funnel 8443
+        HttpVersion: http2
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: relay
+            DomainName: !Ref RelayHost
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              HTTPSPort: !Ref RelayPort
+              OriginSSLProtocols: [TLSv1.2]
+              OriginReadTimeout: 60
+              OriginKeepaliveTimeout: 60
+        DefaultCacheBehavior:
+          TargetOriginId: relay
+          ViewerProtocolPolicy: allow-all          # ימות המשיח – http או https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: false
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad          # Managed-CachingDisabled
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac  # Managed-AllViewerExceptHostHeader
+
+Outputs:
+  Url:
+    Description: הכתובת לימות המשיח – להוסיף את הנתיב הסודי (/....mp3)
+    Value: !Sub "https://${RelayCdn.DomainName}"
